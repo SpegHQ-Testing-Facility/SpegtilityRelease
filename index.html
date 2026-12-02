@@ -1908,7 +1908,7 @@
     <header class="topbar">
       <a class="brand-wrap" onclick="showSection('home')">
         <img src="assets/app_icon.png" alt="Spegtility Logo" class="brand-icon">
-        <span class="brand-title">Spegtility <span class="brand-version">v1.4.8</span></span>
+        <span class="brand-title">Spegtility <span class="brand-version">v1.4.12</span></span>
       </a>
 
       <nav class="nav-links">
@@ -1946,7 +1946,7 @@
       <div class="hero">
         <div class="hero-badge">
           <span class="pulse-dot"></span>
-          <span>Spegtility 1.4.8 Available for Windows</span>
+          <span>Spegtility 1.4.12 Available for Windows</span>
         </div>
 
         <h1>
@@ -1960,7 +1960,7 @@
 
         <div class="hero-actions">
           <a href="https://github.com/SpegHQ-Testing-Facility/SpegtilityRelease/releases/latest" class="btn btn-primary" target="_blank">
-            <span>Download Spegtility.exe</span>
+            <span>Download Spegtility Installer</span>
           </a>
           <button class="btn btn-secondary" onclick="showSection('account')">
             <span>Redeem License / Account</span>
@@ -1972,7 +1972,7 @@
           <div class="showcase-glow-backdrop"></div>
           <div class="hero-showcase-frame" id="showcaseFrame">
             <div class="showcase-glass-reflection"></div>
-            <img src="assets/app_preview.png" alt="Spegtility v1.4.8 Desktop Interface Preview" class="hero-showcase-img" id="showcaseImg">
+            <img src="assets/app_preview.png" alt="Spegtility v1.4.12 Desktop Interface Preview" class="hero-showcase-img" id="showcaseImg">
           </div>
         </div>
       </div>
@@ -2170,7 +2170,7 @@
         <div class="banner-card">
           <div class="banner-text">
             <h3>Ready to step up your Roblox gameplay?</h3>
-            <p>Download Spegtility v1.4.8 directly from our official release repository or create an account to activate your license key.</p>
+            <p>Download Spegtility v1.4.12 directly from our official release repository or create an account to activate your license key.</p>
           </div>
           <a href="https://github.com/SpegHQ-Testing-Facility/SpegtilityRelease/releases/latest" class="btn btn-primary" target="_blank">
             <span>Download for Windows</span>
@@ -2555,7 +2555,7 @@
     <div class="mobile-menu-header">
       <div class="mobile-menu-brand">
         <img src="assets/app_icon.png" alt="Spegtility Logo" class="brand-icon">
-        <span class="brand-title">Spegtility <span class="brand-version">v1.4.8</span></span>
+        <span class="brand-title">Spegtility <span class="brand-version">v1.4.12</span></span>
       </div>
       <button class="mobile-menu-close" onclick="closeMobileMenu()" aria-label="Close menu">&times;</button>
     </div>
@@ -2570,7 +2570,7 @@
         Features
       </button>
       <a class="mobile-nav-item" href="https://github.com/SpegHQ-Testing-Facility/SpegtilityRelease/releases/latest" target="_blank" onclick="closeMobileMenu()">
-        Download .exe
+        Download Installer
       </a>
       <button class="mobile-nav-item nav-admin-btn" id="mobile-nav-btn-admin" onclick="navigateMobile('admin')" style="display:none;">
         Admin Dashboard
@@ -2889,18 +2889,12 @@
     const EMBEDDED_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxzeHd4cGJ6dWNxcGdxeGZobW1oIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE4NDAzOTQsImV4cCI6MjEwNzQxNjM5NH0.u76f7JH9P9OKQpJdBhEjut4FPMf561L62m5iCLAAN-g";
     const PASSWORD_SALT = "SPEGTILITY_SECURE_AUTH_SALT_V1";
 
-    // Internal protected key resolver for developer admin actions
+    // Admin key must be supplied at runtime in sessionStorage, never embedded in public HTML
     function _resolveAdminKey() {
-      const _p = "PyMQMjgdOTMVMxATDyATaxQzEykTNAhvORkTbBMxKgIMGRBjdD8jECo5aRczFTMQID4CGDIDNxwgAAkTKRM0EDYAMxNsEzciID8SPm45HRBsPg0UIjkdPiI/HQA1OA1rNRMzLTM5N2MpAAkTbBM0FDY5NAAqA2gMPDk3YykACRMpEzc2Mj4ZE2wXDjlvFw49ahceF28UGS0zAAIyLRMwNSMXDhtpFB4faBcgMWo8C3QUCy5pKTkeCWkiEy4LEhc8PjFvFT4eHAw/MBYWYxJqFjIKKzUXAgI/IBc5";
       try {
-        const bin = atob(_p);
-        const res = [];
-        for (let i = 0; i < bin.length; i++) {
-          res.push(String.fromCharCode(bin.charCodeAt(i) ^ 0x5A));
-        }
-        return res.join('');
+        return sessionStorage.getItem('speg_admin_service_key') || '';
       } catch (e) {
-        return "";
+        return '';
       }
     }
 
@@ -2957,6 +2951,9 @@
 
       const url = EMBEDDED_URL;
       const key = _resolveAdminKey();
+      if (!key) {
+        throw new Error("Admin service key not configured in this browser session.");
+      }
 
       const res = await fetch(`${url}/rest/v1/${endpoint}`, {
         ...options,
