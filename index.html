@@ -1924,7 +1924,7 @@
         <a class="nav-item" href="https://github.com/SpegHQ-Testing-Facility/SpegtilityRelease/releases/latest" target="_blank">
           Download
         </a>
-        <button class="nav-item nav-admin-btn" id="nav-btn-admin" onclick="showSection('admin')">
+        <button class="nav-item nav-admin-btn" id="nav-btn-admin" onclick="showSection('admin')" style="display:none;">
           Admin Dashboard
         </button>
         <button class="nav-account-btn" id="nav-btn-account" onclick="showSection('account')">
@@ -2456,6 +2456,19 @@
           </div>
         </div>
 
+        <div id="adminAuthCard" style="display:none; background:var(--card); border:1px solid rgba(139,92,246,0.45); border-radius:var(--radius-md); padding:16px 18px; margin-bottom:18px;">
+          <div style="font-size:14px; font-weight:700; color:#fff; margin-bottom:4px;">🔑 Verify Developer Session</div>
+          <p style="font-size:12.5px; color:var(--muted); margin-bottom:12px;">
+            For security, admin credentials stay in memory for this browser session only. Enter your developer account password to load keys and users.
+          </p>
+          <form onsubmit="handleVerifyAdminSession(event)" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <input type="password" id="adminVerifyPassword" class="form-input" placeholder="Developer account password" required style="max-width:280px;">
+            <button type="submit" class="btn btn-primary btn-sm" id="btnVerifyAdminSession">Unlock Admin Portal</button>
+          </form>
+        </div>
+
+        <div id="adminErrorBanner" style="display:none; background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.4); border-radius:var(--radius-sm); padding:12px 14px; margin-bottom:16px; color:#fca5a5; font-size:13px;"></div>
+
         <div class="admin-metrics-grid">
           <div class="metric-card">
             <div class="metric-lbl">Total Registered Users</div>
@@ -2889,13 +2902,38 @@
     const EMBEDDED_ANON = "sb_publishable_CKUTSRMygkV3379b0ENqXg_2-jL9dZJ";
     const PASSWORD_SALT = "SPEGTILITY_SECURE_AUTH_SALT_V1";
 
-    // Admin key must be supplied at runtime in sessionStorage, never embedded in public HTML
-    function _resolveAdminKey() {
+    const SS_ADMIN_AUTH = "speg_admin_auth";
+
+    function isDeveloperUser() {
+      return Boolean(currentUser && (currentUser.tag === 'Developer' || (currentKey && currentKey.tag === 'Developer')));
+    }
+
+    function getAdminAuth() {
       try {
-        return sessionStorage.getItem('speg_admin_service_key') || '';
-      } catch (e) {
-        return '';
-      }
+        const raw = sessionStorage.getItem(SS_ADMIN_AUTH);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.email && parsed.password_hash) return parsed;
+      } catch (e) {}
+      return null;
+    }
+
+    function setAdminAuth(email, passwordHash) {
+      try {
+        if (email && passwordHash) {
+          sessionStorage.setItem(SS_ADMIN_AUTH, JSON.stringify({
+            email: String(email).trim().toLowerCase(),
+            password_hash: String(passwordHash).trim().toLowerCase()
+          }));
+        }
+      } catch (e) {}
+    }
+
+    function clearAdminAuth() {
+      try {
+        sessionStorage.removeItem(SS_ADMIN_AUTH);
+        sessionStorage.removeItem('speg_admin_service_key');
+      } catch (e) {}
     }
 
     const LS_USER = "spegtility_web_user";
@@ -2942,38 +2980,46 @@
       return res.json();
     }
 
-    // Admin direct REST query using service role key
-    async function adminRest(endpoint, options = {}) {
-      const isDev = currentUser && (currentUser.tag === 'Developer' || (currentKey && currentKey.tag === 'Developer'));
-      if (!isDev) {
+    // Secure Developer Admin Portal call via Supabase Edge Function (`admin-api`)
+    async function callAdminApi(action, params = {}) {
+      if (!isDeveloperUser()) {
         throw new Error("Access Denied: Developer privilege required.");
       }
 
-      const url = EMBEDDED_URL;
-      const key = _resolveAdminKey();
-      if (!key) {
-        throw new Error("Admin service key not configured in this browser session.");
+      const auth = getAdminAuth();
+      if (!auth) {
+        const e = new Error("Verify your developer password to unlock the Admin Portal.");
+        e.code = "NEED_AUTH";
+        throw e;
       }
 
-      const res = await fetch(`${url}/rest/v1/${endpoint}`, {
-        ...options,
+      const res = await fetch(`${EMBEDDED_URL}/functions/v1/admin-api`, {
+        method: "POST",
         headers: {
-          "apikey": key,
-          "Authorization": `Bearer ${key}`,
-          "Content-Type": "application/json",
-          "Prefer": "return=representation",
-          ...(options.headers || {})
-        }
+          "apikey": EMBEDDED_ANON,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ auth, action, params })
       });
-      if (!res.ok) {
-        const txt = await res.text();
-        throw new Error(`API Error: ${txt}`);
+
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 403) {
+        clearAdminAuth();
+        const e = new Error(data.error || "Developer verification failed.");
+        e.code = "NEED_AUTH";
+        throw e;
       }
-      return res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || `Admin API error (${res.status})`);
+      }
+      return data;
     }
 
     // Navigation and Routing
     function showSection(sectionId) {
+      if (sectionId === "admin" && !isDeveloperUser()) {
+        sectionId = "home";
+      }
       document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
       document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
 
@@ -3301,6 +3347,12 @@
         localStorage.setItem(LS_USER, JSON.stringify(currentUser));
         localStorage.setItem(LS_KEY, JSON.stringify(currentKey));
 
+        if (isDeveloperUser()) {
+          setAdminAuth(currentUser.email, pwHash);
+        } else {
+          clearAdminAuth();
+        }
+
         updateAuthState();
         alert(`Welcome back, ${currentUser.username}!`);
       } catch (err) {
@@ -3410,32 +3462,8 @@
           return;
         }
 
-        // Also sync password in Supabase auth.users via admin API if available
-        const adminKey = _resolveAdminKey();
-        if (adminKey && currentUser.email) {
-          try {
-            const usersRes = await fetch(`${EMBEDDED_URL}/auth/v1/admin/users`, {
-              headers: {
-                'apikey': adminKey,
-                'Authorization': `Bearer ${adminKey}`
-              }
-            });
-            if (usersRes.ok) {
-              const uData = await usersRes.json();
-              const matching = (uData.users || []).find(u => (u.email || '').toLowerCase() === currentUser.email.toLowerCase());
-              if (matching && matching.id) {
-                await fetch(`${EMBEDDED_URL}/auth/v1/admin/users/${matching.id}`, {
-                  method: 'PUT',
-                  headers: {
-                    'apikey': adminKey,
-                    'Authorization': `Bearer ${adminKey}`,
-                    'Content-Type': 'application/json'
-                  },
-                  body: JSON.stringify({ password: newPw })
-                });
-              }
-            }
-          } catch (e2) {}
+        if (isDeveloperUser() && getAdminAuth() && currentUser.email) {
+          setAdminAuth(currentUser.email, newHash);
         }
 
         if (currentPwInput) currentPwInput.value = '';
@@ -3517,22 +3545,6 @@
       }
 
       try {
-        // Ensure user exists in Supabase auth.users so Supabase sends recovery email
-        const adminKey = _resolveAdminKey();
-        if (adminKey) {
-          try {
-            await fetch(`${EMBEDDED_URL}/auth/v1/admin/users`, {
-              method: 'POST',
-              headers: {
-                'apikey': adminKey,
-                'Authorization': `Bearer ${adminKey}`,
-                'Content-Type': 'application/json'
-              },
-              body: JSON.stringify({ email: cleanEmail, email_confirm: true })
-            });
-          } catch (e) {}
-        }
-
         // Request recovery email
         const redirectUrl = window.location.origin + window.location.pathname;
         const res = await fetch(`${EMBEDDED_URL}/auth/v1/recover?redirect_to=${encodeURIComponent(redirectUrl)}`, {
@@ -3620,27 +3632,7 @@
           }
         } catch (e1) {}
 
-        // 2. If RPC not available, update directly via service role key
-        if (!updated) {
-          const adminKey = _resolveAdminKey();
-          if (adminKey) {
-            const patchRes = await fetch(`${EMBEDDED_URL}/rest/v1/speg_users?email=eq.${encodeURIComponent(email)}`, {
-              method: 'PATCH',
-              headers: {
-                'apikey': adminKey,
-                'Authorization': `Bearer ${adminKey}`,
-                'Content-Type': 'application/json',
-                'Prefer': 'return=representation'
-              },
-              body: JSON.stringify({ password_hash: pwHash })
-            });
-            if (patchRes.ok) {
-              updated = true;
-            }
-          }
-        }
-
-        // 3. Update Supabase Auth user record
+        // 2. Update Supabase Auth user record when recovery session is active
         if (recoveryAccessToken) {
           try {
             await fetch(`${EMBEDDED_URL}/auth/v1/user`, {
@@ -3653,33 +3645,6 @@
               body: JSON.stringify({ password: newPassword })
             });
           } catch (e2) {}
-        } else {
-          const adminKey = _resolveAdminKey();
-          if (adminKey) {
-            try {
-              const usersRes = await fetch(`${EMBEDDED_URL}/auth/v1/admin/users`, {
-                headers: {
-                  'apikey': adminKey,
-                  'Authorization': `Bearer ${adminKey}`
-                }
-              });
-              if (usersRes.ok) {
-                const uData = await usersRes.json();
-                const matching = (uData.users || []).find(u => (u.email || '').toLowerCase() === email);
-                if (matching && matching.id) {
-                  await fetch(`${EMBEDDED_URL}/auth/v1/admin/users/${matching.id}`, {
-                    method: 'PUT',
-                    headers: {
-                      'apikey': adminKey,
-                      'Authorization': `Bearer ${adminKey}`,
-                      'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({ password: newPassword })
-                  });
-                }
-              }
-            } catch (e3) {}
-          }
         }
 
         if (!updated) {
@@ -3835,6 +3800,7 @@
     function handleLogout() {
       currentUser = null;
       currentKey = null;
+      clearAdminAuth();
       activeChatFriend = null;
       friendsList = [];
       friendRequestsList = [];
@@ -3879,7 +3845,7 @@
         }
 
         // Developer Tag Check
-        const isDeveloper = (currentUser.tag === 'Developer') || (currentKey && currentKey.tag === 'Developer');
+        const isDeveloper = isDeveloperUser();
         if (isDeveloper) {
           adminNavBtn.style.display = 'flex';
           if (mobileAdminBtn) mobileAdminBtn.style.display = 'flex';
@@ -4734,10 +4700,45 @@
       }
     }
 
-    async function refreshAdminData() {
+    async function handleVerifyAdminSession(e) {
+      e.preventDefault();
+      if (!isDeveloperUser() || !currentUser || !currentUser.email) return;
+      const pwInput = document.getElementById('adminVerifyPassword');
+      const btn = document.getElementById('btnVerifyAdminSession');
+      const pw = pwInput ? pwInput.value : '';
+      if (!pw) return;
+
+      if (btn) {
+        btn.disabled = true;
+        btn.innerText = "Verifying...";
+      }
       try {
-        adminKeysList = await adminRest("speg_keys?select=*&order=created_at.desc");
-        adminUsersList = await adminRest("speg_users?select=*&order=created_at.desc");
+        const pwHash = await sha256(`${PASSWORD_SALT}:${pw}`);
+        setAdminAuth(currentUser.email, pwHash);
+        if (pwInput) pwInput.value = '';
+        await refreshAdminData();
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerText = "Unlock Admin Portal";
+        }
+      }
+    }
+
+    async function refreshAdminData() {
+      const authCard = document.getElementById('adminAuthCard');
+      const errBanner = document.getElementById('adminErrorBanner');
+      if (errBanner) {
+        errBanner.style.display = 'none';
+        errBanner.innerText = '';
+      }
+
+      try {
+        const res = await callAdminApi("overview");
+        if (authCard) authCard.style.display = 'none';
+
+        adminKeysList = Array.isArray(res.keys) ? res.keys : [];
+        adminUsersList = Array.isArray(res.users) ? res.users : [];
 
         document.getElementById('metricTotalUsers').innerText = adminUsersList.length;
         document.getElementById('metricTotalKeys').innerText = adminKeysList.length;
@@ -4748,6 +4749,22 @@
         renderAdminUsers();
       } catch (err) {
         console.warn("Admin fetch error:", err.message);
+        if (err && err.code === "NEED_AUTH") {
+          if (authCard) authCard.style.display = 'block';
+          const kt = document.getElementById('adminKeysTbody');
+          const ut = document.getElementById('adminUsersTbody');
+          if (kt) kt.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--muted); padding:28px;">Verify your developer password above to view keys.</td></tr>`;
+          if (ut) ut.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--muted); padding:28px;">Verify your developer password above to view users.</td></tr>`;
+        } else {
+          if (errBanner) {
+            errBanner.style.display = 'block';
+            errBanner.innerText = `Admin Portal error: ${err.message}`;
+          }
+          const kt = document.getElementById('adminKeysTbody');
+          const ut = document.getElementById('adminUsersTbody');
+          if (kt) kt.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--danger); padding:28px;">Could not load keys (${escapeHtml(err.message)})</td></tr>`;
+          if (ut) ut.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--danger); padding:28px;">Could not load users (${escapeHtml(err.message)})</td></tr>`;
+        }
       }
     }
 
@@ -4772,24 +4789,33 @@
         return;
       }
 
-      tbody.innerHTML = filtered.map(k => `
+      tbody.innerHTML = filtered.map(k => {
+        const id = escapeHtml(k.id);
+        const code = escapeHtml(k.key_code);
+        const tier = escapeHtml(k.tier);
+        const tag = escapeHtml(k.tag || '');
+        const status = escapeHtml(k.status);
+        const hwid = k.hwid ? escapeHtml(k.hwid) : '—';
+        const notes = k.notes ? escapeHtml(k.notes) : '—';
+        return `
         <tr>
-          <td class="mono" style="font-weight:700; color:#fff;">${k.key_code}</td>
-          <td>${k.tier}</td>
-          <td>${k.tag ? `<span class="badge badge-dev">🔨 ${k.tag}</span>` : '<span style="color:var(--muted);">—</span>'}</td>
-          <td><span class="badge badge-${k.status}">${k.status}</span></td>
-          <td class="mono" style="font-size:11px;">${k.hwid || '—'}</td>
+          <td class="mono" style="font-weight:700; color:#fff;">${code}</td>
+          <td>${tier}</td>
+          <td>${tag ? `<span class="badge badge-dev">🔨 ${tag}</span>` : '<span style="color:var(--muted);">—</span>'}</td>
+          <td><span class="badge badge-${status}">${status}</span></td>
+          <td class="mono" style="font-size:11px;">${hwid}</td>
           <td>${k.expires_at ? new Date(k.expires_at).toLocaleDateString() : 'Lifetime'}</td>
-          <td style="color:var(--muted); font-size:12px;">${k.notes || '—'}</td>
+          <td style="color:var(--muted); font-size:12px;">${notes}</td>
           <td>
             <div style="display:flex; gap:6px;">
-              ${k.hwid ? `<button class="btn btn-secondary btn-sm" onclick="adminResetHwid('${k.id}')">🔄 Reset HWID</button>` : ''}
-              ${k.status !== 'banned' ? `<button class="btn btn-danger btn-sm" onclick="adminToggleBanKey('${k.id}', true)">Ban</button>` : `<button class="btn btn-secondary btn-sm" onclick="adminToggleBanKey('${k.id}', false)">Unban</button>`}
-              <button class="btn btn-danger btn-sm" onclick="adminDeleteKey('${k.id}', '${k.key_code}')">Delete</button>
+              ${k.hwid ? `<button class="btn btn-secondary btn-sm" onclick="adminResetHwid('${id}')">🔄 Reset HWID</button>` : ''}
+              ${k.status !== 'banned' ? `<button class="btn btn-danger btn-sm" onclick="adminToggleBanKey('${id}', true)">Ban</button>` : `<button class="btn btn-secondary btn-sm" onclick="adminToggleBanKey('${id}', false)">Unban</button>`}
+              <button class="btn btn-danger btn-sm" onclick="adminDeleteKey('${id}', '${code}')">Delete</button>
             </div>
           </td>
         </tr>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function renderAdminUsers() {
@@ -4811,26 +4837,30 @@
 
       tbody.innerHTML = filtered.map(u => {
         const isDev = u.tag === 'Developer';
-        const displayUname = u.username || 'user';
+        const displayUname = escapeHtml(u.username || 'user');
+        const id = escapeHtml(u.id);
+        const email = escapeHtml(u.email || '');
+        const keyCode = u.active_key_code ? escapeHtml(u.active_key_code) : '';
+        const hwid = u.hwid ? escapeHtml(u.hwid.substring(0, 16)) + '...' : '—';
         return `
           <tr>
             <td>
               <div style="display:flex; align-items:center; gap:8px;">
                 <div style="font-weight:700; color:#fff;">${isDev ? '🔨 ' : ''}@${displayUname}</div>
               </div>
-              <div style="font-size:11px; color:var(--muted);">${u.email}</div>
+              <div style="font-size:11px; color:var(--muted);">${email}</div>
             </td>
-            <td class="mono">${u.active_key_code ? `<span class="badge badge-active">${u.active_key_code}</span>` : '<span style="color:var(--muted);">None</span>'}</td>
-            <td class="mono" style="font-size:11px;">${u.id.substring(0, 8)}...</td>
-            <td class="mono" style="font-size:11px;">${u.hwid ? u.hwid.substring(0, 16) + '...' : '—'}</td>
+            <td class="mono">${keyCode ? `<span class="badge badge-active">${keyCode}</span>` : '<span style="color:var(--muted);">None</span>'}</td>
+            <td class="mono" style="font-size:11px;">${escapeHtml((u.id || '').substring(0, 8))}...</td>
+            <td class="mono" style="font-size:11px;">${hwid}</td>
             <td><span class="badge ${u.is_banned ? 'badge-banned' : 'badge-active'}">${u.is_banned ? 'Banned' : 'Active'}</span></td>
             <td>${new Date(u.created_at).toLocaleDateString()}</td>
             <td>
               <div style="display:flex; gap:6px;">
-                <button class="btn btn-sm ${u.is_banned ? 'btn-secondary' : 'btn-danger'}" onclick="adminToggleBanUser('${u.id}', '${displayUname}', ${!u.is_banned})">
+                <button class="btn btn-sm ${u.is_banned ? 'btn-secondary' : 'btn-danger'}" onclick="adminToggleBanUser('${id}', '${displayUname}', ${!u.is_banned})">
                   ${u.is_banned ? 'Unban' : 'Ban User'}
                 </button>
-                <button class="btn btn-sm btn-danger" onclick="adminDeleteUser('${u.id}', '${displayUname}')">
+                <button class="btn btn-sm btn-danger" onclick="adminDeleteUser('${id}', '${displayUname}')">
                   Delete
                 </button>
               </div>
@@ -4843,10 +4873,7 @@
     async function adminResetHwid(keyId) {
       if (!confirm("Are you sure you want to reset the bound hardware ID for this key? The user will be permitted to bind a new PC.")) return;
       try {
-        await adminRest(`speg_keys?id=eq.${keyId}`, {
-          method: "PATCH",
-          body: JSON.stringify({ hwid: null })
-        });
+        await callAdminApi("reset_hwid", { key_id: keyId });
         alert("HWID reset successfully.");
         refreshAdminData();
       } catch (err) {
@@ -4858,10 +4885,7 @@
       const action = ban ? "ban" : "unban";
       if (!confirm(`Are you sure you want to ${action} this license key?`)) return;
       try {
-        await adminRest(`speg_keys?id=eq.${keyId}`, {
-          method: "PATCH",
-          body: JSON.stringify({ status: ban ? 'banned' : 'active' })
-        });
+        await callAdminApi("set_key_ban", { key_id: keyId, ban });
         alert(`Key has been ${ban ? 'banned' : 'unbanned'}.`);
         refreshAdminData();
       } catch (err) {
@@ -4872,9 +4896,7 @@
     async function adminDeleteKey(keyId, keyCode) {
       if (!confirm(`Are you sure you want to permanently delete license key "${keyCode}" from the database?\n\nThis action cannot be undone.`)) return;
       try {
-        await adminRest(`speg_keys?id=eq.${keyId}`, {
-          method: "DELETE"
-        });
+        await callAdminApi("delete_key", { key_id: keyId });
         alert(`License key "${keyCode}" has been deleted.`);
         refreshAdminData();
       } catch (err) {
@@ -4886,10 +4908,7 @@
       const action = ban ? "ban" : "unban";
       if (!confirm(`Are you sure you want to ${action} user "@${username}"?`)) return;
       try {
-        await adminRest(`speg_users?id=eq.${userId}`, {
-          method: "PATCH",
-          body: JSON.stringify({ is_banned: ban })
-        });
+        await callAdminApi("set_user_ban", { user_id: userId, ban });
         alert(`User "@${username}" has been ${ban ? 'banned' : 'unbanned'}.`);
         refreshAdminData();
       } catch (err) {
@@ -4900,9 +4919,7 @@
     async function adminDeleteUser(userId, username) {
       if (!confirm(`Are you sure you want to permanently delete user account "@${username}" and all associated data from the database?\n\nThis action cannot be undone.`)) return;
       try {
-        await adminRest(`speg_users?id=eq.${userId}`, {
-          method: "DELETE"
-        });
+        await callAdminApi("delete_user", { user_id: userId });
         alert(`User account "@${username}" has been permanently deleted.`);
         refreshAdminData();
       } catch (err) {
@@ -4931,30 +4948,17 @@
       btn.innerText = "Generating...";
 
       try {
-        const rows = [];
-        const codes = [];
-        for (let i = 0; i < count; i++) {
-          const randHex = () => Math.random().toString(36).substring(2, 6).toUpperCase();
-          const code = `SPEG-${randHex()}-${randHex()}-${randHex()}-${randHex()}`;
-          rows.push({
-            key_code: code,
-            tier: tier,
-            duration_days: durationDays,
-            status: "unclaimed",
-            notes: notes,
-            tag: tag
-          });
-          codes.push(code);
-        }
-
-        await adminRest("speg_keys", {
-          method: "POST",
-          body: JSON.stringify(rows)
+        const res = await callAdminApi("generate_keys", {
+          tier,
+          duration_days: durationDays,
+          count,
+          tag,
+          notes
         });
-
+        const codes = Array.isArray(res.keys) ? res.keys : [];
         document.getElementById('modalGenOutputWrap').style.display = 'block';
         document.getElementById('modalGenOutput').value = codes.join('\n');
-        alert(`Successfully generated ${count} key(s)!`);
+        alert(`Successfully generated ${codes.length} key(s)!`);
         refreshAdminData();
       } catch (err) {
         alert(`Generation error: ${err.message}`);
