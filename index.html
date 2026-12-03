@@ -3051,47 +3051,25 @@
     // Embedded Supabase configuration
     const EMBEDDED_URL = "https://lsxwxpbzucqpgqxfhmmh.supabase.co";
     const EMBEDDED_ANON = "sb_publishable_CKUTSRMygkV3379b0ENqXg_2-jL9dZJ";
-    const PASSWORD_SALT = "SPEGTILITY_SECURE_AUTH_SALT_V1";
-
-    const SS_ADMIN_AUTH = "speg_admin_auth";
 
     function isDeveloperUser() {
       return Boolean(currentUser && (currentUser.tag === 'Developer' || (currentKey && currentKey.tag === 'Developer')));
     }
 
-    function getAdminAuth() {
+    function clearLegacyAdminStorage() {
       try {
-        const raw = sessionStorage.getItem(SS_ADMIN_AUTH);
-        if (!raw) return null;
-        const parsed = JSON.parse(raw);
-        if (parsed && parsed.email && parsed.password_hash) return parsed;
-      } catch (e) {}
-      return null;
-    }
-
-    function setAdminAuth(email, passwordHash) {
-      try {
-        if (email && passwordHash) {
-          sessionStorage.setItem(SS_ADMIN_AUTH, JSON.stringify({
-            email: String(email).trim().toLowerCase(),
-            password_hash: String(passwordHash).trim().toLowerCase()
-          }));
-        }
-      } catch (e) {}
-    }
-
-    function clearAdminAuth() {
-      try {
-        sessionStorage.removeItem(SS_ADMIN_AUTH);
+        sessionStorage.removeItem('speg_admin_auth');
         sessionStorage.removeItem('speg_admin_service_key');
       } catch (e) {}
     }
 
     const LS_USER = "spegtility_web_user";
     const LS_KEY = "spegtility_web_key";
+    const LS_SESSION = "spegtility_web_session";
 
     let currentUser = null;
     let currentKey = null;
+    let currentSessionToken = null;
 
     let adminKeysList = [];
     let adminUsersList = [];
@@ -3107,11 +3085,6 @@
     let activeChatFriend = null;
     let chatMessagesList = [];
     let socialPollingTimer = null;
-
-    async function sha256(str) {
-      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
-    }
 
     // Call Supabase RPC
     async function callRpc(fnName, payload = {}) {
@@ -3139,8 +3112,7 @@
         throw new Error("Access Denied: Developer privilege required.");
       }
 
-      const auth = getAdminAuth();
-      if (!auth) {
+      if (!currentSessionToken) {
         const e = new Error("Verify your developer password to unlock the Admin Portal.");
         e.code = "NEED_AUTH";
         throw e;
@@ -3152,12 +3124,14 @@
           "apikey": EMBEDDED_ANON,
           "Content-Type": "application/json"
         },
-        body: JSON.stringify({ auth, action, params })
+        body: JSON.stringify({ session_token: currentSessionToken, action, params })
       });
 
       const data = await res.json().catch(() => ({}));
-      if (res.status === 403) {
-        clearAdminAuth();
+      if (res.status === 401 || res.status === 403) {
+        currentSessionToken = null;
+        localStorage.removeItem(LS_SESSION);
+        clearLegacyAdminStorage();
         const e = new Error(data.error || "Developer verification failed.");
         e.code = "NEED_AUTH";
         throw e;
@@ -3483,28 +3457,24 @@
       btn.innerText = "Signing in...";
 
       try {
-        const pwHash = await sha256(`${PASSWORD_SALT}:${pass}`);
         const res = await callRpc("speg_login", {
           p_email: email,
-          p_password_hash: pwHash,
-          p_hwid: null
+          p_password: pass,
+          p_hwid: "WEB-CLIENT"
         });
 
-        if (!res.success) {
+        if (!res.success || !res.session_token) {
           alert(`Login failed: ${res.error || 'Invalid credentials'}`);
           return;
         }
 
+        currentSessionToken = res.session_token;
         currentUser = res.user;
         currentKey = res.key;
+        localStorage.setItem(LS_SESSION, currentSessionToken);
         localStorage.setItem(LS_USER, JSON.stringify(currentUser));
         localStorage.setItem(LS_KEY, JSON.stringify(currentKey));
-
-        if (isDeveloperUser()) {
-          setAdminAuth(currentUser.email, pwHash);
-        } else {
-          clearAdminAuth();
-        }
+        clearLegacyAdminStorage();
 
         updateAuthState();
         alert(`Welcome back, ${currentUser.username}!`);
@@ -3528,10 +3498,9 @@
       btn.innerText = "Registering...";
 
       try {
-        const pwHash = await sha256(`${PASSWORD_SALT}:${pass}`);
         const res = await callRpc("speg_register", {
           p_email: email,
-          p_password_hash: pwHash,
+          p_password: pass,
           p_hwid: null,
           p_username: username
         });
@@ -3555,7 +3524,7 @@
     // Change Password on Account Page
     async function handleChangePasswordWeb(event) {
       event.preventDefault();
-      if (!currentUser || !currentUser.id) {
+      if (!currentUser || !currentUser.id || !currentSessionToken) {
         alert("Please sign in to your account first.");
         return;
       }
@@ -3595,13 +3564,10 @@
       }
 
       try {
-        const oldHash = await sha256(`${PASSWORD_SALT}:${currentPw}`);
-        const newHash = await sha256(`${PASSWORD_SALT}:${newPw}`);
-
         const res = await callRpc("speg_update_password", {
-          p_user_id: currentUser.id,
-          p_old_password_hash: oldHash,
-          p_new_password_hash: newHash
+          p_session_token: currentSessionToken,
+          p_old_password: currentPw,
+          p_new_password: newPw
         });
 
         if (!res || !res.success) {
@@ -3613,10 +3579,6 @@
           }
           alert(`Error: ${errMsg}`);
           return;
-        }
-
-        if (isDeveloperUser() && getAdminAuth() && currentUser.email) {
-          setAdminAuth(currentUser.email, newHash);
         }
 
         if (currentPwInput) currentPwInput.value = '';
@@ -3771,38 +3733,42 @@
       }
 
       try {
-        const pwHash = await sha256(`${PASSWORD_SALT}:${newPassword}`);
+        if (!recoveryAccessToken) {
+          throw new Error('Missing or expired password recovery link. Please request a new reset email.');
+        }
 
-        // 1. Try speg_reset_password RPC
-        let updated = false;
+        // 1. Verify recovery token server-side and set bcrypt password via admin-api
+        const resetRes = await fetch(`${EMBEDDED_URL}/functions/v1/admin-api`, {
+          method: 'POST',
+          headers: {
+            'apikey': EMBEDDED_ANON,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            action: 'complete_password_reset',
+            params: {
+              recovery_access_token: recoveryAccessToken,
+              new_password: newPassword
+            }
+          })
+        });
+        const resetData = await resetRes.json().catch(() => ({}));
+        if (!resetRes.ok || !resetData.success) {
+          throw new Error(resetData.error || 'Could not reset password. Please request a new reset email.');
+        }
+
+        // 2. Keep Supabase Auth user record in sync
         try {
-          const rpcRes = await callRpc('speg_reset_password', {
-            p_email: email,
-            p_new_password_hash: pwHash
+          await fetch(`${EMBEDDED_URL}/auth/v1/user`, {
+            method: 'PUT',
+            headers: {
+              'apikey': EMBEDDED_ANON,
+              'Authorization': `Bearer ${recoveryAccessToken}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ password: newPassword })
           });
-          if (rpcRes && rpcRes.success) {
-            updated = true;
-          }
-        } catch (e1) {}
-
-        // 2. Update Supabase Auth user record when recovery session is active
-        if (recoveryAccessToken) {
-          try {
-            await fetch(`${EMBEDDED_URL}/auth/v1/user`, {
-              method: 'PUT',
-              headers: {
-                'apikey': EMBEDDED_ANON,
-                'Authorization': `Bearer ${recoveryAccessToken}`,
-                'Content-Type': 'application/json'
-              },
-              body: JSON.stringify({ password: newPassword })
-            });
-          } catch (e2) {}
-        }
-
-        if (!updated) {
-          throw new Error('Could not update password in database. Please verify your email.');
-        }
+        } catch (e2) {}
 
         // Clear hash and recovery query params from URL
         history.replaceState(null, '', window.location.pathname);
@@ -3864,7 +3830,7 @@
     // Handle Key Redeem
     async function handleRedeem(e) {
       e.preventDefault();
-      if (!currentUser) return alert("Please sign in first.");
+      if (!currentUser || !currentSessionToken) return alert("Please sign in first.");
 
       const code = document.getElementById('redeemKeyInput').value.trim().toUpperCase();
       const btn = document.getElementById('redeemSubmitBtn');
@@ -3873,9 +3839,9 @@
 
       try {
         const res = await callRpc("speg_redeem_key", {
-          p_user_id: currentUser.id,
+          p_session_token: currentSessionToken,
           p_key_code: code,
-          p_hwid: null
+          p_hwid: "WEB-CLIENT"
         });
 
         if (!res.success) {
@@ -3903,7 +3869,7 @@
 
     // Generate New Key Code (Regenerates code, keeps same license record)
     async function handleRefreshKeyCode() {
-      if (!currentUser || !currentKey || !currentKey.key_code) {
+      if (!currentUser || !currentSessionToken || !currentKey || !currentKey.key_code) {
         alert("No active license key found to generate a new keycode.");
         return;
       }
@@ -3920,7 +3886,7 @@
 
       try {
         const res = await callRpc("speg_refresh_key_code", {
-          p_user_id: currentUser.id
+          p_session_token: currentSessionToken
         });
 
         if (!res.success) {
@@ -3951,9 +3917,14 @@
 
     // Logout
     function handleLogout() {
+      const tok = currentSessionToken;
+      currentSessionToken = null;
+      if (tok) {
+        callRpc("speg_logout", { p_session_token: tok }).catch(() => {});
+      }
       currentUser = null;
       currentKey = null;
-      clearAdminAuth();
+      clearLegacyAdminStorage();
       activeChatFriend = null;
       friendsList = [];
       friendRequestsList = [];
@@ -3961,6 +3932,7 @@
       currentSocialSubtab = 'friends';
       chatMessagesList = [];
       if (socialPollingTimer) clearInterval(socialPollingTimer);
+      localStorage.removeItem(LS_SESSION);
       localStorage.removeItem(LS_USER);
       localStorage.removeItem(LS_KEY);
       updateAuthState();
@@ -4067,39 +4039,14 @@
     // SOCIAL HUB & MESSAGING LOGIC
     // ========================================================================
     async function loadSocialData(isManual = false) {
-      if (!currentUser || !currentUser.id) return;
+      if (!currentUser || !currentUser.id || !currentSessionToken) return;
       try {
-        const [overviewRes, friendsRes, requestsRes] = await Promise.all([
-          callRpc("speg_get_social_overview", { p_user_id: currentUser.id }).catch(() => null),
-          callRpc("speg_get_friends", { p_user_id: currentUser.id }).catch(() => []),
-          callRpc("speg_get_friend_requests", { p_user_id: currentUser.id }).catch(() => [])
+        const [overviewRes, friendsRes, requestsRes, pendingRes] = await Promise.all([
+          callRpc("speg_get_social_overview", { p_session_token: currentSessionToken }).catch(() => null),
+          callRpc("speg_get_friends", { p_session_token: currentSessionToken }).catch(() => []),
+          callRpc("speg_get_friend_requests", { p_session_token: currentSessionToken }).catch(() => []),
+          callRpc("speg_get_pending_requests", { p_session_token: currentSessionToken }).catch(() => [])
         ]);
-
-        let pendingRes = await callRpc("speg_get_pending_requests", { p_user_id: currentUser.id }).catch(() => null);
-        if (!Array.isArray(pendingRes) && (!pendingRes || !Array.isArray(pendingRes.data))) {
-          try {
-            const resp = await fetch(`${EMBEDDED_URL}/rest/v1/speg_friends?user_id=eq.${currentUser.id}&status=eq.pending&select=id,friend_id,created_at,friend:speg_users!speg_friends_friend_id_fkey(id,username,avatar_data,tag)&order=created_at.desc`, {
-              headers: {
-                'apikey': EMBEDDED_ANON,
-                'Authorization': `Bearer ${EMBEDDED_ANON}`
-              }
-            });
-            if (resp.ok) {
-              const raw = await resp.json();
-              pendingRes = raw.map(item => {
-                const friendObj = item.friend || {};
-                return {
-                  id: friendObj.id || item.friend_id,
-                  username: friendObj.username || 'User',
-                  avatar_data: friendObj.avatar_data || '',
-                  tag: friendObj.tag || '',
-                  created_at: item.created_at,
-                  friend_row_id: item.id
-                };
-              });
-            }
-          } catch (e) {}
-        }
 
         // Badge update
         const badgeEl = document.getElementById('socialTabBadge');
@@ -4480,10 +4427,10 @@
     }
 
     async function loadChatMessages(friendId) {
-      if (!currentUser || !currentUser.id || !friendId) return;
+      if (!currentUser || !currentUser.id || !currentSessionToken || !friendId) return;
       try {
         const res = await callRpc("speg_get_messages", {
-          p_user_id: currentUser.id,
+          p_session_token: currentSessionToken,
           p_friend_id: friendId,
           p_limit: 60
         });
@@ -4531,7 +4478,7 @@
 
     async function handleSendChatMessage(e) {
       e.preventDefault();
-      if (!currentUser || !currentUser.id || !activeChatFriend) return;
+      if (!currentUser || !currentUser.id || !currentSessionToken || !activeChatFriend) return;
       const input = document.getElementById('chatMessageInput');
       const btn = document.getElementById('btnSendChatMessage');
       const content = (input.value || '').trim();
@@ -4540,7 +4487,7 @@
       btn.disabled = true;
       try {
         const res = await callRpc("speg_send_message", {
-          p_sender_id: currentUser.id,
+          p_session_token: currentSessionToken,
           p_receiver_id: activeChatFriend.id,
           p_content: content
         });
@@ -4571,7 +4518,7 @@
 
     async function handleAddFriend(e) {
       e.preventDefault();
-      if (!currentUser || !currentUser.id) return;
+      if (!currentUser || !currentUser.id || !currentSessionToken) return;
       const input = document.getElementById('addFriendInput');
       const btn = document.getElementById('btnAddFriendSubmit');
       const username = (input.value || '').trim();
@@ -4581,7 +4528,7 @@
       btn.innerText = "Sending...";
       try {
         const res = await callRpc("speg_add_friend", {
-          p_user_id: currentUser.id,
+          p_session_token: currentSessionToken,
           p_friend_username: username
         });
 
@@ -4602,10 +4549,10 @@
     }
 
     async function handleAcceptFriend(requesterId, username) {
-      if (!currentUser || !currentUser.id) return;
+      if (!currentUser || !currentUser.id || !currentSessionToken) return;
       try {
         const res = await callRpc("speg_accept_friend", {
-          p_user_id: currentUser.id,
+          p_session_token: currentSessionToken,
           p_requester_id: requesterId
         });
 
@@ -4622,10 +4569,10 @@
     }
 
     async function handleRejectFriend(requesterId, username) {
-      if (!currentUser || !currentUser.id) return;
+      if (!currentUser || !currentUser.id || !currentSessionToken) return;
       try {
         const res = await callRpc("speg_reject_friend", {
-          p_user_id: currentUser.id,
+          p_session_token: currentSessionToken,
           p_requester_id: requesterId
         });
 
@@ -4643,33 +4590,13 @@
 
     async function unfriendUser(friendId, friendUsername, event) {
       if (event) event.stopPropagation();
-      if (!currentUser || !currentUser.id) return;
+      if (!currentUser || !currentUser.id || !currentSessionToken) return;
       if (!confirm(`Are you sure you want to unfriend @${friendUsername}?`)) return;
       try {
-        let res = await callRpc("speg_unfriend", {
-          p_user_id: currentUser.id,
+        const res = await callRpc("speg_unfriend", {
+          p_session_token: currentSessionToken,
           p_friend_id: friendId
         });
-
-        if (!res || res.success === false) {
-          try {
-            await fetch(`${EMBEDDED_URL}/rest/v1/speg_friends?user_id=eq.${currentUser.id}&friend_id=eq.${friendId}`, {
-              method: 'DELETE',
-              headers: {
-                'apikey': EMBEDDED_ANON,
-                'Authorization': `Bearer ${EMBEDDED_ANON}`
-              }
-            });
-            await fetch(`${EMBEDDED_URL}/rest/v1/speg_friends?user_id=eq.${friendId}&friend_id=eq.${currentUser.id}`, {
-              method: 'DELETE',
-              headers: {
-                'apikey': EMBEDDED_ANON,
-                'Authorization': `Bearer ${EMBEDDED_ANON}`
-              }
-            });
-            res = { success: true };
-          } catch (e2) {}
-        }
 
         if (res && res.success) {
           showToast(`Unfriended @${friendUsername}.`);
@@ -4690,25 +4617,13 @@
     }
 
     async function cancelPendingRequest(targetId, targetUsername) {
-      if (!currentUser || !currentUser.id) return;
+      if (!currentUser || !currentUser.id || !currentSessionToken) return;
       if (!confirm(`Cancel outgoing friend request to @${targetUsername}?`)) return;
       try {
-        let res = await callRpc("speg_reject_friend", {
-          p_user_id: currentUser.id,
+        const res = await callRpc("speg_reject_friend", {
+          p_session_token: currentSessionToken,
           p_requester_id: targetId
         });
-        if (!res || res.success === false) {
-          try {
-            await fetch(`${EMBEDDED_URL}/rest/v1/speg_friends?user_id=eq.${currentUser.id}&friend_id=eq.${targetId}&status=eq.pending`, {
-              method: 'DELETE',
-              headers: {
-                'apikey': EMBEDDED_ANON,
-                'Authorization': `Bearer ${EMBEDDED_ANON}`
-              }
-            });
-            res = { success: true };
-          } catch (e2) {}
-        }
 
         if (res && res.success) {
           showToast(`Cancelled friend request to @${targetUsername}.`);
@@ -4977,6 +4892,7 @@
       if (!isDeveloperUser() || !currentUser || !currentUser.email) return;
       const pwInput = document.getElementById('adminVerifyPassword');
       const btn = document.getElementById('btnVerifyAdminSession');
+      const errBanner = document.getElementById('adminErrorBanner');
       const pw = pwInput ? pwInput.value : '';
       if (!pw) return;
 
@@ -4984,11 +4900,35 @@
         btn.disabled = true;
         btn.innerText = "Verifying...";
       }
+      if (errBanner) {
+        errBanner.style.display = 'none';
+        errBanner.innerText = '';
+      }
       try {
-        const pwHash = await sha256(`${PASSWORD_SALT}:${pw}`);
-        setAdminAuth(currentUser.email, pwHash);
+        const res = await callRpc("speg_login", {
+          p_email: currentUser.email,
+          p_password: pw,
+          p_hwid: "WEB-CLIENT"
+        });
+        if (!res || !res.success || !res.session_token) {
+          throw new Error((res && res.error) || "Developer verification failed.");
+        }
+        currentSessionToken = res.session_token;
+        currentUser = res.user;
+        currentKey = res.key;
+        localStorage.setItem(LS_SESSION, currentSessionToken);
+        localStorage.setItem(LS_USER, JSON.stringify(currentUser));
+        localStorage.setItem(LS_KEY, JSON.stringify(currentKey));
+        clearLegacyAdminStorage();
         if (pwInput) pwInput.value = '';
         await refreshAdminData();
+      } catch (err) {
+        if (errBanner) {
+          errBanner.style.display = 'block';
+          errBanner.innerText = err.message;
+        } else {
+          alert(`Verification failed: ${err.message}`);
+        }
       } finally {
         if (btn) {
           btn.disabled = false;
@@ -5559,11 +5499,19 @@
 
     // Initialize startup auth state
     (function init() {
+      clearLegacyAdminStorage();
       try {
-        const savedUserStr = localStorage.getItem(LS_USER);
-        const savedKeyStr = localStorage.getItem(LS_KEY);
-        if (savedUserStr) currentUser = JSON.parse(savedUserStr);
-        if (savedKeyStr) currentKey = JSON.parse(savedKeyStr);
+        const savedSession = localStorage.getItem(LS_SESSION);
+        if (savedSession) {
+          currentSessionToken = savedSession;
+          const savedUserStr = localStorage.getItem(LS_USER);
+          const savedKeyStr = localStorage.getItem(LS_KEY);
+          if (savedUserStr) currentUser = JSON.parse(savedUserStr);
+          if (savedKeyStr) currentKey = JSON.parse(savedKeyStr);
+        } else {
+          localStorage.removeItem(LS_USER);
+          localStorage.removeItem(LS_KEY);
+        }
       } catch (e) {}
 
       updateAuthState();
