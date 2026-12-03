@@ -5204,6 +5204,7 @@
     function closeAdminEditModal() {
       document.getElementById('modalAdminEdit')?.classList.remove('open');
       adminEditState = null;
+      adminChatlogState = null;
     }
 
     function renderAdminEditModal() {
@@ -5271,12 +5272,37 @@
         const hasBanned = keys.some(k => k.status === 'banned');
         const hasUnbanned = keys.some(k => k.status !== 'banned');
         const hasHwid = keys.some(k => Boolean(k.hwid));
+        const hasLinked = keys.some(k => Boolean(k.claimed_by) || Boolean(findLinkedUserForKey(k)));
+        const k0 = keys[0];
 
         bodyEl.innerHTML = `
           ${infoHtml}
           <div style="background:rgba(255,255,255,0.03); border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:14px;">
+            <div style="font-size:12.5px; font-weight:700; margin-bottom:8px;">Key Details</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+              <div>
+                <label style="font-size:11.5px; color:var(--muted); display:block; margin-bottom:4px;">Tier</label>
+                <select id="modalEditKeyTier" class="form-select">
+                  ${isMulti ? `<option value="">-- Keep Existing --</option>` : ''}
+                  <option value="Standard" ${!isMulti && k0.tier === 'Standard' ? 'selected' : ''}>Standard</option>
+                  <option value="VIP" ${!isMulti && k0.tier === 'VIP' ? 'selected' : ''}>VIP</option>
+                  <option value="Lifetime" ${!isMulti && k0.tier === 'Lifetime' ? 'selected' : ''}>Lifetime</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:11.5px; color:var(--muted); display:block; margin-bottom:4px;">Tag</label>
+                <input type="text" id="modalEditKeyTag" class="form-input" maxlength="40" value="${!isMulti ? escapeHtml(k0.tag || '') : ''}" placeholder="${isMulti ? 'Leave blank to keep existing' : 'e.g. Developer, VIP'}">
+              </div>
+            </div>
+            <div style="margin-bottom:8px;">
+              <label style="font-size:11.5px; color:var(--muted); display:block; margin-bottom:4px;">Notes</label>
+              <input type="text" id="modalEditKeyNotes" class="form-input" maxlength="200" value="${!isMulti ? escapeHtml(k0.notes || '') : ''}" placeholder="${isMulti ? 'Leave blank to keep existing' : 'Optional notes...'}">
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="adminModalSaveKeyDetails(${isMulti ? 'true' : 'false'})">Save Key Details</button>
+          </div>
+          <div style="background:rgba(255,255,255,0.03); border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:14px;">
             <div style="font-size:12.5px; font-weight:700; margin-bottom:8px;">Add / Remove Time</div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:8px;">
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
               <input type="number" id="modalEditTimeAmt" class="form-input" value="7" min="1" max="3650" style="width:90px;">
               <select id="modalEditTimeUnit" class="form-select" style="width:110px;">
                 <option value="86400">Days</option>
@@ -5286,15 +5312,10 @@
               <button class="btn btn-primary btn-sm" onclick="adminModalAdjustTime(1)">+ Add Time</button>
               <button class="btn btn-secondary btn-sm" onclick="adminModalAdjustTime(-1)">- Remove Time</button>
             </div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button class="btn btn-secondary btn-sm" onclick="adminModalAdjustTime(1, 86400)">+1d</button>
-              <button class="btn btn-secondary btn-sm" onclick="adminModalAdjustTime(7, 86400)">+7d</button>
-              <button class="btn btn-secondary btn-sm" onclick="adminModalAdjustTime(30, 86400)">+30d</button>
-              <button class="btn btn-secondary btn-sm" onclick="adminModalAdjustTime(-1, 86400)">-1d</button>
-              <button class="btn btn-secondary btn-sm" onclick="adminModalAdjustTime(-7, 86400)">-7d</button>
-            </div>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-secondary btn-sm" onclick="adminModalRunKeyAction('regenerate')">Regenerate Key</button>
+            ${hasLinked ? `<button class="btn btn-secondary btn-sm" onclick="adminModalRunKeyAction('unlink')">Unlink Account</button>` : ''}
             ${hasFreezable ? `<button class="btn btn-freeze btn-sm" onclick="adminModalRunKeyAction('freeze')">Freeze</button>` : ''}
             ${hasFrozen ? `<button class="btn btn-unfreeze btn-sm" onclick="adminModalRunKeyAction('unfreeze')">Unfreeze</button>` : ''}
             ${hasHwid ? `<button class="btn btn-secondary btn-sm" onclick="adminModalRunKeyAction('reset_hwid')">Reset HWID</button>` : ''}
@@ -5311,9 +5332,10 @@
         }
         const isMulti = users.length > 1;
         titleEl.innerText = isMulti ? `Edit ${users.length} Selected Accounts` : `Edit User · @${users[0].username || 'user'}`;
-        subEl.innerText = isMulti ? 'Changes below will apply to all selected accounts.' : 'View linked license key, account metadata, or manage status.';
+        subEl.innerText = isMulti ? 'Changes below will apply to all selected accounts.' : 'View linked license key, edit credentials, inspect chatlogs, or manage status.';
 
         let infoHtml = '';
+        let accountEditHtml = '';
         if (!isMulti) {
           const u = users[0];
           const linkedKey = findLinkedKeyForUser(u);
@@ -5324,7 +5346,10 @@
                    <span class="badge badge-${escapeHtml(linkedKey.status)}" style="margin-left:6px;">${escapeHtml(linkedKey.status)}</span>
                    <div style="font-size:12px; color:var(--muted); margin-top:2px;">Tier: ${escapeHtml(linkedKey.tier)} · Expires: ${linkedKey.expires_at ? new Date(linkedKey.expires_at).toLocaleDateString() : 'Lifetime'}</div>
                  </div>
-                 <button class="btn btn-secondary btn-sm" onclick="openKeyEditModal(['${escapeHtml(linkedKey.id)}'])">Edit Key</button>
+                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                   <button class="btn btn-secondary btn-sm" onclick="openKeyEditModal(['${escapeHtml(linkedKey.id)}'])">Edit Key</button>
+                   <button class="btn btn-secondary btn-sm" onclick="adminUnlinkSpecificKey('${escapeHtml(linkedKey.id)}')">Unlink Key</button>
+                 </div>
                </div>`
             : `<span style="color:var(--muted);">No linked license key</span>`;
 
@@ -5345,6 +5370,20 @@
               </div>
             </div>
           `;
+
+          accountEditHtml = `
+            <div style="background:rgba(255,255,255,0.03); border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:14px;">
+              <div style="font-size:12.5px; font-weight:700; margin-bottom:8px;">Account Credentials</div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:8px;">
+                <input type="text" id="modalEditUserUsername" class="form-input" value="${escapeHtml(u.username || '')}" placeholder="Username" maxlength="20" style="flex:1; min-width:160px;">
+                <button class="btn btn-primary btn-sm" onclick="adminModalSaveUserAccount('${escapeHtml(u.id)}', 'username')">Save Username</button>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <input type="password" id="modalEditUserPassword" class="form-input" placeholder="New password (min 6 chars)" minlength="6" style="flex:1; min-width:160px;">
+                <button class="btn btn-secondary btn-sm" onclick="adminModalSaveUserAccount('${escapeHtml(u.id)}', 'password')">Set Password</button>
+              </div>
+            </div>
+          `;
         } else {
           const chips = users.slice(0, 12).map(u => `<span class="badge ${u.is_banned ? 'badge-banned' : 'badge-active'}">@${escapeHtml(u.username || 'user')}</span>`).join(' ');
           const extra = users.length > 12 ? `<span style="font-size:12px; color:var(--muted);">+${users.length - 12} more</span>` : '';
@@ -5359,7 +5398,9 @@
         const hasActive = users.some(u => !u.is_banned);
         bodyEl.innerHTML = `
           ${infoHtml}
+          ${accountEditHtml}
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            ${!isMulti ? `<button class="btn btn-secondary btn-sm" onclick="openAdminChatlogs('${escapeHtml(users[0].id)}')">Chatlogs</button>` : ''}
             ${hasActive ? `<button class="btn btn-danger btn-sm" onclick="adminModalRunUserAction('ban')">Ban User${isMulti ? 's' : ''}</button>` : ''}
             ${hasBanned ? `<button class="btn btn-secondary btn-sm" onclick="adminModalRunUserAction('unban')">Unban User${isMulti ? 's' : ''}</button>` : ''}
             <button class="btn btn-danger btn-sm" onclick="adminModalRunUserAction('delete')" style="margin-left:auto;">Delete Account${isMulti ? 's' : ''}</button>
@@ -5368,13 +5409,214 @@
       }
     }
 
-    async function adminModalAdjustTime(sign, fixedUnitSecs = null) {
+    async function adminModalSaveKeyDetails(isMulti) {
+      if (!adminEditState || adminEditState.type !== 'key') return;
+      const tier = document.getElementById('modalEditKeyTier')?.value || '';
+      const tag = document.getElementById('modalEditKeyTag')?.value ?? '';
+      const notes = document.getElementById('modalEditKeyNotes')?.value ?? '';
+      const params = { key_ids: adminEditState.ids };
+      if (!isMulti) {
+        params.tier = tier;
+        params.tag = tag;
+        params.notes = notes;
+      } else {
+        if (tier) params.tier = tier;
+        if (tag.trim() !== '') params.tag = tag;
+        if (notes.trim() !== '') params.notes = notes;
+        if (!params.tier && params.tag === undefined && params.notes === undefined) {
+          showToast("Enter at least one field to update across selected keys.");
+          return;
+        }
+      }
+      try {
+        const res = await callAdminApi("update_key_details", params);
+        showToast(`Updated ${res.count ?? adminEditState.ids.length} key(s).`);
+        await refreshAdminData();
+      } catch (err) {
+        alert(`Error: ${err.message}`);
+      }
+    }
+
+    async function adminUnlinkSpecificKey(keyId) {
+      if (!confirm("Unlink this license key from the user? The key will become unclaimed and its HWID will be cleared.")) return;
+      try {
+        await callAdminApi("unlink_keys", { key_ids: [keyId] });
+        showToast("Key unlinked from account.");
+        await refreshAdminData();
+      } catch (err) {
+        alert(`Error: ${err.message}`);
+      }
+    }
+
+    async function adminModalSaveUserAccount(userId, mode) {
+      const params = { user_id: userId };
+      if (mode === 'username') {
+        const uname = (document.getElementById('modalEditUserUsername')?.value || '').trim();
+        if (!uname) return alert("Please enter a username.");
+        params.username = uname;
+      } else {
+        const pw = document.getElementById('modalEditUserPassword')?.value || '';
+        if (pw.length < 6) return alert("Password must be at least 6 characters.");
+        params.new_password = pw;
+      }
+      try {
+        await callAdminApi("update_user_account", params);
+        showToast(mode === 'username' ? "Username updated." : "Password updated.");
+        await refreshAdminData();
+      } catch (err) {
+        alert(`Error: ${err.message}`);
+      }
+    }
+
+    let adminChatlogState = null;
+
+    async function openAdminChatlogs(userId) {
+      const user = adminUsersList.find(u => u.id === userId);
+      if (!user) return;
+      adminChatlogState = { user, partners: null, activePartner: null, messages: null };
+      renderAdminChatlogsView(true);
+      try {
+        const res = await callAdminApi("get_user_chatlogs", { user_id: userId });
+        if (!adminChatlogState || adminChatlogState.user.id !== userId) return;
+        adminChatlogState.partners = Array.isArray(res.partners) ? res.partners : [];
+        renderAdminChatlogsView(false);
+      } catch (err) {
+        alert(`Failed to load chatlogs: ${err.message}`);
+        renderAdminEditModal();
+      }
+    }
+
+    async function openAdminChatlogThread(partnerId) {
+      if (!adminChatlogState || !adminChatlogState.partners) return;
+      const partner = adminChatlogState.partners.find(p => p.partner_id === partnerId);
+      if (!partner) return;
+      adminChatlogState.activePartner = partner;
+      adminChatlogState.messages = null;
+      renderAdminChatlogsView(true);
+      try {
+        const res = await callAdminApi("get_user_chatlogs", {
+          user_id: adminChatlogState.user.id,
+          partner_id: partnerId
+        });
+        if (!adminChatlogState || adminChatlogState.activePartner?.partner_id !== partnerId) return;
+        adminChatlogState.messages = Array.isArray(res.messages) ? res.messages : [];
+        renderAdminChatlogsView(false);
+      } catch (err) {
+        alert(`Failed to load DM history: ${err.message}`);
+        adminChatlogState.activePartner = null;
+        renderAdminChatlogsView(false);
+      }
+    }
+
+    function backToAdminChatlogPartners() {
+      if (!adminChatlogState) return;
+      adminChatlogState.activePartner = null;
+      adminChatlogState.messages = null;
+      renderAdminChatlogsView(false);
+    }
+
+    function renderAdminChatlogsView(loading) {
+      if (!adminChatlogState) return;
+      const titleEl = document.getElementById('modalAdminEditTitle');
+      const subEl = document.getElementById('modalAdminEditSub');
+      const bodyEl = document.getElementById('modalAdminEditBody');
+      if (!titleEl || !subEl || !bodyEl) return;
+
+      const u = adminChatlogState.user;
+      if (adminChatlogState.activePartner) {
+        const p = adminChatlogState.activePartner;
+        titleEl.innerText = `Chatlogs · @${u.username || 'user'} ↔ @${p.username || 'user'}`;
+        subEl.innerText = p.email || p.partner_id;
+        let threadHtml = `<div style="text-align:center; color:var(--muted); padding:28px;">Loading messages...</div>`;
+        if (!loading && Array.isArray(adminChatlogState.messages)) {
+          if (adminChatlogState.messages.length === 0) {
+            threadHtml = `<div style="text-align:center; color:var(--muted); padding:28px;">No messages found.</div>`;
+          } else {
+            let lastDayKey = '';
+            const parts = [];
+            for (const msg of adminChatlogState.messages) {
+              const d = msg.created_at ? new Date(msg.created_at) : null;
+              const dayKey = d && !Number.isNaN(d.getTime())
+                ? `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`
+                : '';
+              if (dayKey && dayKey !== lastDayKey) {
+                lastDayKey = dayKey;
+                const label = formatMsgDayLabel(msg.created_at);
+                if (label) {
+                  parts.push(`
+                    <div style="display:flex; align-items:center; gap:10px; margin:12px 0 6px;">
+                      <div style="flex:1; height:1px; background:rgba(255,255,255,0.08);"></div>
+                      <span style="font-size:11px; font-weight:600; color:var(--muted); background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.08); border-radius:999px; padding:2px 10px;">${escapeHtml(label)}</span>
+                      <div style="flex:1; height:1px; background:rgba(255,255,255,0.08);"></div>
+                    </div>
+                  `);
+                }
+              }
+              const isMine = msg.sender_id === u.id;
+              const timeStr = formatMsgTime(msg.created_at);
+              parts.push(`
+                <div class="chat-msg ${isMine ? 'mine' : 'theirs'}">
+                  <div class="msg-bubble">${escapeHtml(msg.content)}</div>
+                  <div class="msg-time">${timeStr}</div>
+                </div>
+              `);
+            }
+            threadHtml = parts.join('');
+          }
+        }
+        bodyEl.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <button class="btn btn-secondary btn-sm" onclick="backToAdminChatlogPartners()">← All Conversations</button>
+            <span style="font-size:11.5px; color:var(--muted);">Right = @${escapeHtml(u.username || 'user')} · Left = @${escapeHtml(p.username || 'user')}</span>
+          </div>
+          <div id="adminChatlogThread" class="chat-messages-thread" style="height:360px; background:rgba(255,255,255,0.02); border:1px solid var(--border); border-radius:10px; padding:12px; overflow-y:auto;">
+            ${threadHtml}
+          </div>
+        `;
+        const thEl = document.getElementById('adminChatlogThread');
+        if (thEl) thEl.scrollTop = thEl.scrollHeight;
+      } else {
+        titleEl.innerText = `Chatlogs · @${u.username || 'user'}`;
+        subEl.innerText = 'Select a conversation to view DM history.';
+        let listHtml = `<div style="text-align:center; color:var(--muted); padding:28px;">Loading conversations...</div>`;
+        if (!loading && Array.isArray(adminChatlogState.partners)) {
+          if (adminChatlogState.partners.length === 0) {
+            listHtml = `<div style="text-align:center; color:var(--muted); padding:28px;">This user has not sent or received any DMs.</div>`;
+          } else {
+            listHtml = adminChatlogState.partners.map(p => {
+              const dt = p.last_at ? new Date(p.last_at).toLocaleString() : '';
+              return `
+                <div onclick="openAdminChatlogThread('${escapeHtml(p.partner_id)}')" style="cursor:pointer; padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:rgba(255,255,255,0.03); margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                  <div style="min-width:0; flex:1;">
+                    <div style="font-weight:700; color:#fff;">@${escapeHtml(p.username || 'user')} <span style="font-weight:400; font-size:11.5px; color:var(--muted);">${escapeHtml(p.email || '')}</span></div>
+                    <div style="font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px;">${escapeHtml(p.last_message || '')}</div>
+                  </div>
+                  <div style="text-align:right; flex-shrink:0;">
+                    <span class="badge badge-active">${p.count} msg${p.count === 1 ? '' : 's'}</span>
+                    <div style="font-size:11px; color:var(--muted); margin-top:3px;">${escapeHtml(dt)}</div>
+                  </div>
+                </div>
+              `;
+            }).join('');
+          }
+        }
+        bodyEl.innerHTML = `
+          <div style="margin-bottom:10px;">
+            <button class="btn btn-secondary btn-sm" onclick="renderAdminEditModal()">← Back to User</button>
+          </div>
+          <div style="max-height:360px; overflow-y:auto;">
+            ${listHtml}
+          </div>
+        `;
+      }
+    }
+
+    async function adminModalAdjustTime(sign) {
       if (!adminEditState || adminEditState.type !== 'key') return;
       const ids = adminEditState.ids;
-      const amt = fixedUnitSecs ? Math.abs(sign) : Math.max(1, parseInt(document.getElementById('modalEditTimeAmt')?.value || '0', 10) || 0);
-      const unit = fixedUnitSecs || parseInt(document.getElementById('modalEditTimeUnit')?.value || '86400', 10);
-      const dir = fixedUnitSecs ? (sign >= 0 ? 1 : -1) : sign;
-      const deltaSeconds = dir * amt * unit;
+      const amt = Math.max(1, parseInt(document.getElementById('modalEditTimeAmt')?.value || '0', 10) || 0);
+      const unit = parseInt(document.getElementById('modalEditTimeUnit')?.value || '86400', 10);
+      const deltaSeconds = (sign >= 0 ? 1 : -1) * amt * unit;
       if (!deltaSeconds) return;
       try {
         const res = await callAdminApi("adjust_key_time", { key_ids: ids, delta_seconds: deltaSeconds });
@@ -5389,6 +5631,27 @@
       if (!adminEditState || adminEditState.type !== 'key') return;
       const ids = adminEditState.ids;
       const n = ids.length;
+      if (op === 'regenerate') {
+        if (!confirm(`Regenerate key code for ${n} key(s)? The old code(s) will stop working immediately.`)) return;
+        try {
+          const res = await callAdminApi("regenerate_keys", { key_ids: ids });
+          const msg = res.new_codes && res.new_codes.length === 1
+            ? `Regenerated key: ${res.new_codes[0]}`
+            : `Regenerated ${res.count ?? n} key(s).`;
+          showToast(msg);
+          await refreshAdminData();
+        } catch (err) { alert(`Error: ${err.message}`); }
+        return;
+      }
+      if (op === 'unlink') {
+        if (!confirm(`Unlink ${n} key(s) from their account(s)? They will become unclaimed and HWID-unbound.`)) return;
+        try {
+          const res = await callAdminApi("unlink_keys", { key_ids: ids });
+          showToast(`Unlinked ${res.count ?? n} key(s).`);
+          await refreshAdminData();
+        } catch (err) { alert(`Error: ${err.message}`); }
+        return;
+      }
       if (op === 'freeze') {
         if (!confirm(`Freeze ${n} key(s) and pause their timers?`)) return;
         try {
