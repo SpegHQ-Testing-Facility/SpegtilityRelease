@@ -306,7 +306,7 @@
       justify-content: center;
       align-items: center;
       width: 100%;
-      max-width: 1080px;
+      max-width: 1024px;
       margin: 28px auto 60px auto;
       padding: 0 16px;
       perspective: 1400px;
@@ -358,7 +358,7 @@
       height: auto;
       display: block;
       border-radius: 15px;
-      filter: drop-shadow(0 4px 12px rgba(0,0,0,0.6));
+      image-rendering: -webkit-optimize-contrast;
     }
 
     .btn {
@@ -5518,9 +5518,9 @@
       // Cosine smooth bell curve: 1 at center, 0 at outer boundaries
       const centerCloseness = Math.cos(absNorm * (Math.PI / 2));
 
-      // Min scale = 0.82, Max scale = 1.04
-      const minScale = 0.82;
-      const maxScale = 1.04;
+      // Min scale = 0.88, Max scale = 1.0 (avoid upscaling past 1:1 native pixels)
+      const minScale = 0.88;
+      const maxScale = 1.0;
       const scale = minScale + (maxScale - minScale) * Math.pow(centerCloseness, 1.25);
 
       // 3D Tilt perspective:
@@ -5533,7 +5533,11 @@
       const glowBlur = Math.round(30 + 40 * centerCloseness);
       const shadowY = Math.round(14 + 18 * centerCloseness);
 
-      frame.style.transform = `perspective(1400px) rotateX(${tiltX.toFixed(2)}deg) scale(${scale.toFixed(3)}) translateZ(0)`;
+      if (Math.abs(tiltX) < 0.8 && scale > 0.992) {
+        frame.style.transform = 'none';
+      } else {
+        frame.style.transform = `perspective(1400px) rotateX(${tiltX.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+      }
       frame.style.boxShadow = `0 ${shadowY}px ${glowBlur}px -15px rgba(139, 92, 246, ${glowAlpha.toFixed(2)}), 0 0 ${Math.round(25 + 30 * centerCloseness)}px rgba(124, 58, 237, ${(glowAlpha * 0.7).toFixed(2)}), inset 0 1px 0 rgba(255, 255, 255, 0.12)`;
     }
 
