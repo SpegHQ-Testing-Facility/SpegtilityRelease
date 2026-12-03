@@ -3660,25 +3660,26 @@
       }
 
       try {
-        // Request recovery email
-        const redirectUrl = window.location.origin + window.location.pathname;
-        const res = await fetch(`${EMBEDDED_URL}/auth/v1/recover?redirect_to=${encodeURIComponent(redirectUrl)}`, {
+        // Ensure auth user exists & request recovery email via admin-api
+        const res = await fetch(`${EMBEDDED_URL}/functions/v1/admin-api`, {
           method: 'POST',
           headers: {
             'apikey': EMBEDDED_ANON,
-            'Authorization': `Bearer ${EMBEDDED_ANON}`,
             'Content-Type': 'application/json'
           },
-          body: JSON.stringify({ email: cleanEmail })
+          body: JSON.stringify({
+            action: 'request_password_reset',
+            params: { email: cleanEmail }
+          })
         });
 
-        if (res.status === 200) {
-          alert(`Password reset link sent to ${cleanEmail}!\n\nPlease check your email inbox and click the reset link to choose your new password.`);
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success) {
+          alert(data.message || `Password reset link sent to ${cleanEmail}!\n\nPlease check your email inbox and click the reset link to choose your new password.`);
         } else if (res.status === 429) {
-          alert("For security purposes, you can only request a password reset link once per minute. Please check your inbox or wait a moment.");
+          alert(data.error || "For security purposes, you can only request a password reset link once per minute. Please check your inbox or wait a moment.");
         } else {
-          const data = await res.json().catch(() => ({}));
-          alert(`Could not send reset link: ${data.msg || data.message || res.statusText}`);
+          alert(data.error || `Could not send reset link: ${data.msg || data.message || res.statusText}`);
         }
       } catch (err) {
         alert(`Error: ${err.message}`);
@@ -3807,6 +3808,14 @@
       const hashParams = new URLSearchParams(hash);
       const searchParams = new URLSearchParams(window.location.search);
 
+      const errCode = hashParams.get('error') || searchParams.get('error');
+      const errDesc = hashParams.get('error_description') || searchParams.get('error_description');
+      if (errCode || errDesc) {
+        history.replaceState(null, '', window.location.pathname);
+        alert(`Password reset link error: ${errDesc || errCode}. Please click Forgot password? to request a new link.`);
+        return;
+      }
+
       const type = hashParams.get('type') || searchParams.get('type');
       const accessToken = hashParams.get('access_token') || searchParams.get('access_token');
 
@@ -3816,7 +3825,9 @@
           try {
             const parts = accessToken.split('.');
             if (parts.length === 3) {
-              const payload = JSON.parse(atob(parts[1]));
+              let b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+              while (b64.length % 4) b64 += '=';
+              const payload = JSON.parse(atob(b64));
               if (payload.email) email = payload.email;
             }
           } catch (e) {}
@@ -4043,15 +4054,15 @@
       try {
         const [overviewRes, friendsRes, requestsRes, pendingRes] = await Promise.all([
           callRpc("speg_get_social_overview", { p_session_token: currentSessionToken }).catch(() => null),
-          callRpc("speg_get_friends", { p_session_token: currentSessionToken }).catch(() => []),
-          callRpc("speg_get_friend_requests", { p_session_token: currentSessionToken }).catch(() => []),
-          callRpc("speg_get_pending_requests", { p_session_token: currentSessionToken }).catch(() => [])
+          callRpc("speg_get_friends", { p_session_token: currentSessionToken }).catch(() => null),
+          callRpc("speg_get_friend_requests", { p_session_token: currentSessionToken }).catch(() => null),
+          callRpc("speg_get_pending_requests", { p_session_token: currentSessionToken }).catch(() => null)
         ]);
 
         // Badge update
         const badgeEl = document.getElementById('socialTabBadge');
-        if (badgeEl) {
-          if (overviewRes && overviewRes.total_badge_count > 0) {
+        if (badgeEl && overviewRes && typeof overviewRes.total_badge_count === 'number') {
+          if (overviewRes.total_badge_count > 0) {
             badgeEl.innerText = overviewRes.total_badge_count;
             badgeEl.style.display = 'inline-block';
           } else {
@@ -4059,9 +4070,13 @@
           }
         }
 
-        friendsList = Array.isArray(friendsRes) ? friendsRes : [];
-        friendRequestsList = Array.isArray(requestsRes) ? requestsRes : [];
-        pendingRequestsList = Array.isArray(pendingRes) ? pendingRes : (pendingRes && Array.isArray(pendingRes.data) ? pendingRes.data : []);
+        if (Array.isArray(friendsRes)) friendsList = friendsRes;
+        if (Array.isArray(requestsRes)) friendRequestsList = requestsRes;
+        if (Array.isArray(pendingRes)) {
+          pendingRequestsList = pendingRes;
+        } else if (pendingRes && Array.isArray(pendingRes.data)) {
+          pendingRequestsList = pendingRes.data;
+        }
 
         const bFriends = document.getElementById('subtabCountFriends');
         const bRequests = document.getElementById('subtabCountRequests');
@@ -4435,7 +4450,8 @@
           p_limit: 60
         });
 
-        chatMessagesList = Array.isArray(res) ? res : [];
+        if (!Array.isArray(res)) return;
+        chatMessagesList = res;
         renderChatMessages();
 
         if (activeChatFriend) {
