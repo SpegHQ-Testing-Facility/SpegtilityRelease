@@ -536,6 +536,288 @@
       max-width: 980px;
       margin: 40px auto 80px;
       padding: 0 20px;
+      transition: max-width 0.2s ease;
+    }
+    .account-container.dashboard-wide {
+      max-width: 1280px;
+    }
+
+    .dash-hero-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding: 14px 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+    .dash-hero-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .dash-hero-title h2 {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .activate-card {
+      max-width: 560px;
+      margin: 10px auto;
+      padding: 26px;
+      background: #06070a;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+    .activate-badge-warn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      background: rgba(245, 165, 36, 0.12);
+      border: 1px solid rgba(245, 165, 36, 0.35);
+      color: var(--warning);
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    /* Dashboard API Lookup & 3D Clothing Tester */
+    .dash-toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .mode-pill-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .mode-pill {
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--input);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .mode-pill:hover { color: var(--text); border-color: var(--accent); }
+    .mode-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .lookup-grid-2 {
+      display: grid;
+      grid-template-columns: 185px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .lookup-preview-box {
+      width: 185px;
+      height: 185px;
+      background: #06070a;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .lookup-preview-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .lookup-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0 14px;
+    }
+    .lookup-stat-chip {
+      background: #06070a;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 11px;
+      min-width: 92px;
+    }
+    .lookup-stat-chip span {
+      display: block;
+      font-size: 10.5px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .lookup-stat-chip strong {
+      font-size: 13.5px;
+      color: var(--text);
+    }
+    .lookup-meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 12.5px;
+    }
+    .lookup-meta-table tr {
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .lookup-meta-table td {
+      padding: 6px 8px;
+      vertical-align: top;
+      word-break: break-word;
+    }
+    .lookup-meta-table td:first-child {
+      width: 170px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .lookup-link {
+      color: var(--accent);
+      cursor: pointer;
+      font-weight: 600;
+      text-decoration: underline;
+    }
+    .lookup-subcard {
+      background: #06070a;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-top: 16px;
+    }
+    .lookup-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .lookup-mini-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .lookup-mini-card img {
+      width: 100%;
+      height: 110px;
+      object-fit: contain;
+      background: #06070a;
+      border-radius: 4px;
+    }
+    .linked-asset-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 9px 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-top: 8px;
+    }
+    .tester-layout {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    .tester-panel {
+      background: #06070a;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+    .tester-group {
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+    }
+    .tester-group:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+    .tester-group-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .tester-viewport-wrap {
+      background: #06070a;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+    #clothingTesterCanvas {
+      width: 100%;
+      max-width: 680px;
+      height: 520px;
+      display: block;
+      margin: 0 auto;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      cursor: grab;
+      touch-action: none;
+    }
+    #clothingTesterCanvas:active {
+      cursor: grabbing;
+    }
+    .swatch-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .swatch-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .template-preview-img {
+      max-width: 100%;
+      max-height: 360px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background-image: linear-gradient(45deg, #1b1e2a 25%, transparent 25%),
+        linear-gradient(-45deg, #1b1e2a 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #1b1e2a 75%),
+        linear-gradient(-45deg, transparent 75%, #1b1e2a 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+      background-color: #10121a;
+    }
+    @media (max-width: 900px) {
+      .lookup-grid-2, .tester-layout {
+        grid-template-columns: 1fr;
+      }
+      .lookup-preview-box {
+        width: 140px;
+        height: 140px;
+      }
+      #clothingTesterCanvas {
+        height: 400px;
+      }
     }
 
     .account-card {
@@ -2288,9 +2570,22 @@
       </section>
     </main>
 
-    <!-- VIEW 2: ACCOUNT PAGE -->
+    <!-- VIEW 2: SPEGTILITY DASHBOARD / ACCOUNT PAGE -->
     <main id="view-account" class="view-section">
-      <div class="account-container">
+      <div class="account-container" id="accountContainer">
+
+        <!-- Dashboard Header Bar (Visible when logged in) -->
+        <div class="dash-hero-bar" id="dashHeaderBar" style="display:none;">
+          <div class="dash-hero-title">
+            <img src="assets/app_icon.png" alt="Spegtility" style="width:24px; height:24px; border-radius:6px;">
+            <h2 id="dashHeaderTitle">Spegtility Dashboard</h2>
+            <span class="badge badge-active" id="dashLicenseBadge">Active</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span style="font-size:12.5px; color:var(--muted);" id="dashUserSub">@user</span>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="handleLogout()">Sign Out</button>
+          </div>
+        </div>
         
         <!-- Logged Out Auth Tabs (Sign In / Register) -->
         <div class="account-tabs" id="authTabsContainer">
@@ -2298,9 +2593,15 @@
           <button class="account-tab-btn" id="tabBtnRegister" onclick="setAuthTab('register')">Register New Account</button>
         </div>
 
-        <!-- Logged In User Tabs: Tab 1 Friends & Social, Tab 2 Profile & License -->
-        <div class="account-tabs" id="userTabsContainer" style="display:none;">
-          <button class="account-tab-btn active" id="tabBtnSocial" onclick="setUserTab('social')">
+        <!-- Logged In & Licensed Dashboard Tabs -->
+        <div class="account-tabs" id="userTabsContainer" style="display:none; flex-wrap:wrap;">
+          <button class="account-tab-btn active" id="tabBtnLookup" onclick="setUserTab('lookup')">
+            <span>🔍 API Lookup</span>
+          </button>
+          <button class="account-tab-btn" id="tabBtnTester" onclick="setUserTab('tester')">
+            <span>👕 3D Clothing Tester</span>
+          </button>
+          <button class="account-tab-btn" id="tabBtnSocial" onclick="setUserTab('social')">
             <span>💬 Friends & Social</span>
             <span class="tab-badge" id="socialTabBadge" style="display:none;">0</span>
           </button>
@@ -2310,6 +2611,187 @@
         </div>
 
         <div class="account-card" id="accountMainCard">
+
+          <!-- LICENSE ACTIVATION GATE (Shown ONLY when logged in without a valid active key) -->
+          <div id="userPanelActivate" style="display:none;">
+            <div class="activate-card">
+              <div class="activate-badge-warn" id="activateStatusBadge">🔒 License Activation Required</div>
+              <h2 style="font-size:21px; font-weight:700; margin-bottom:8px;">Activate Your Spegtility License</h2>
+              <p style="color:var(--muted); font-size:13.5px; line-height:1.55; margin-bottom:18px;" id="activateDescText">
+                Your account does not currently have an active Spegtility license key. Enter a valid license key below to unlock the Spegtility Dashboard, API Lookup, 3D Clothing Tester, and Friends &amp; Social tools.
+              </p>
+
+              <form onsubmit="handleActivateRedeem(event)" style="display:flex; flex-direction:column; gap:10px; margin-bottom:16px;">
+                <label style="font-size:11px; font-weight:600; color:#cbd5e1; text-transform:uppercase; letter-spacing:0.5px;">License Key Code</label>
+                <input type="text" id="activateKeyInput" class="form-input" placeholder="SPEG-XXXX-XXXX-XXXX-XXXX" style="text-transform:uppercase; font-family:var(--mono);" required>
+                <button type="submit" class="btn btn-primary" id="activateSubmitBtn" style="width:100%; justify-content:center;">Activate License Key</button>
+              </form>
+
+              <div style="padding-top:14px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                <span style="font-size:12.5px; color:var(--muted);">Need a license key?</span>
+                <div style="display:flex; gap:8px;">
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="scrollToPricing()">View Plans &amp; Pricing</button>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="handleLogout()">Sign Out</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- DASHBOARD TAB 1: API LOOKUP -->
+          <div id="userPanelLookup" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+              <div>
+                <h2 style="font-size:20px; font-weight:700; margin-bottom:4px;">Roblox API Lookup</h2>
+                <p style="color:var(--muted); font-size:13px;">Inspect any Roblox Player, Asset, Group, or Game/Universe — including full metadata, downloadable meshes &amp; textures, and 2D clothing templates.</p>
+              </div>
+            </div>
+
+            <div class="dash-toolbar">
+              <input type="text" id="webLookupInput" class="form-input" style="flex:1; min-width:240px;" placeholder="Player ID, Username, Asset ID, Group ID, Game ID, or roblox.com/... link" onkeydown="if(event.key==='Enter'){event.preventDefault();runWebLookup();}">
+              <button type="button" class="btn btn-primary" id="webLookupSubmitBtn" onclick="runWebLookup()">Look Up</button>
+            </div>
+
+            <div class="mode-pill-row" id="webLookupModeRow">
+              <button type="button" class="mode-pill active" data-mode="auto" onclick="setWebLookupMode('auto')">Auto</button>
+              <button type="button" class="mode-pill" data-mode="player" onclick="setWebLookupMode('player')">Player</button>
+              <button type="button" class="mode-pill" data-mode="asset" onclick="setWebLookupMode('asset')">Asset</button>
+              <button type="button" class="mode-pill" data-mode="group" onclick="setWebLookupMode('group')">Group</button>
+              <button type="button" class="mode-pill" data-mode="game" onclick="setWebLookupMode('game')">Game / Universe</button>
+            </div>
+
+            <div id="webLookupRecent" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;"></div>
+            <div id="webLookupStatus" style="font-size:12.5px; color:var(--muted); margin-bottom:12px;"></div>
+            <div id="webLookupResultTabs" style="display:none; gap:6px; flex-wrap:wrap; margin-bottom:14px;"></div>
+            <div id="webLookupOutput"></div>
+          </div>
+
+          <!-- DASHBOARD TAB 2: 3D CLOTHING TESTER -->
+          <div id="userPanelTester" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+              <div>
+                <h2 style="font-size:20px; font-weight:700; margin-bottom:4px;">3D Clothing Tester</h2>
+                <p style="color:var(--muted); font-size:13px;">Preview Classic Shirts, Pants, and T-Shirts in real-time 3D on R6 or R15 rigs. Drag to rotate, scroll to zoom.</p>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="exportTesterPng()">Export Render PNG</button>
+              </div>
+            </div>
+
+            <div class="tester-layout">
+              <div class="tester-panel">
+                <div class="tester-group">
+                  <div class="tester-group-title">Rig &amp; Viewport</div>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+                    <button type="button" class="mode-pill active" id="testerRigR6" onclick="setTesterRig('R6')">R6 Blocky</button>
+                    <button type="button" class="mode-pill" id="testerRigR15" onclick="setTesterRig('R15')">R15</button>
+                    <label style="display:inline-flex; align-items:center; gap:6px; font-size:12.5px; color:var(--text); margin-left:auto; cursor:pointer;">
+                      <input type="checkbox" id="testerHeadlessChk" onchange="testerState.headless = this.checked; renderTesterCanvas();">
+                      Headless
+                    </label>
+                  </div>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="setTesterCamera(0, -0.15)">Front</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="setTesterCamera(Math.PI, -0.15)">Back</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="setTesterCamera(Math.PI/2, -0.15)">Left</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="setTesterCamera(-Math.PI/2, -0.15)">Right</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="resetTesterCamera()">Reset</button>
+                  </div>
+                </div>
+
+                <div class="tester-group">
+                  <div class="tester-group-title">Background &amp; Skin Tone</div>
+                  <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+                    <span style="font-size:12px; color:#cbd5e1;">Background</span>
+                    <div class="swatch-row">
+                      <input type="color" id="testerBgColor" value="#0c0d12" oninput="testerState.bgMode='solid'; testerState.bgColor=this.value; renderTesterCanvas();" style="width:28px; height:24px; border:none; background:none; cursor:pointer;">
+                      <button type="button" class="swatch-btn" style="background:#0c0d12;" title="Midnight" onclick="setTesterBg('#0c0d12')"></button>
+                      <button type="button" class="swatch-btn" style="background:#252b3b;" title="Studio Slate" onclick="setTesterBg('#252b3b')"></button>
+                      <button type="button" class="swatch-btn" style="background:#e5e7eb;" title="Daylight" onclick="setTesterBg('#e5e7eb')"></button>
+                      <button type="button" class="swatch-btn" style="background:#16a34a;" title="Green Screen" onclick="setTesterBg('#16a34a')"></button>
+                      <button type="button" class="btn btn-secondary btn-sm" style="padding:2px 7px; font-size:11px;" onclick="testerState.bgMode='checker'; renderTesterCanvas();">Grid</button>
+                    </div>
+                  </div>
+                  <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                    <span style="font-size:12px; color:#cbd5e1;">Skin Tone</span>
+                    <div class="swatch-row">
+                      <input type="color" id="testerSkinColor" value="#d7c59a" oninput="setTesterAllSkin(this.value)" style="width:28px; height:24px; border:none; background:none; cursor:pointer;">
+                      <button type="button" class="swatch-btn" style="background:#f5cd30;" title="Classic Yellow" onclick="setTesterAllSkin('#f5cd30')"></button>
+                      <button type="button" class="swatch-btn" style="background:#f1c27d;" title="Warm" onclick="setTesterAllSkin('#f1c27d')"></button>
+                      <button type="button" class="swatch-btn" style="background:#d7c59a;" title="Neutral" onclick="setTesterAllSkin('#d7c59a')"></button>
+                      <button type="button" class="swatch-btn" style="background:#8d5524;" title="Deep" onclick="setTesterAllSkin('#8d5524')"></button>
+                      <button type="button" class="swatch-btn" style="background:#9ca3af;" title="Dummy Grey" onclick="setTesterAllSkin('#9ca3af')"></button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="tester-group">
+                  <div class="tester-group-title">Load From Player Outfit</div>
+                  <div style="display:flex; gap:6px;">
+                    <input type="text" id="testerPlayerInput" class="form-input" style="padding:7px 10px; font-size:12.5px;" placeholder="Username or User ID" onkeydown="if(event.key==='Enter'){event.preventDefault();loadTesterPlayer();}">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="loadTesterPlayer()">Load</button>
+                  </div>
+                </div>
+
+                <div class="tester-group">
+                  <div class="tester-group-title">Classic Shirt</div>
+                  <div style="display:flex; gap:6px; margin-bottom:6px;">
+                    <input type="text" id="testerShirtInput" class="form-input" style="padding:7px 10px; font-size:12.5px;" placeholder="Shirt Asset ID or URL">
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="loadTesterAssetSlot('shirt')">Load</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="clearTesterSlot('shirt')">✕</button>
+                  </div>
+                  <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                    <span id="testerShirtLabel" style="font-size:11.5px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">None</span>
+                    <label class="btn btn-secondary btn-sm" style="cursor:pointer; font-size:11px; padding:3px 9px;">
+                      Upload PNG
+                      <input type="file" accept="image/png,image/*" style="display:none;" onchange="handleTesterFileUpload('shirt', this)">
+                    </label>
+                  </div>
+                </div>
+
+                <div class="tester-group">
+                  <div class="tester-group-title">Classic Pants</div>
+                  <div style="display:flex; gap:6px; margin-bottom:6px;">
+                    <input type="text" id="testerPantsInput" class="form-input" style="padding:7px 10px; font-size:12.5px;" placeholder="Pants Asset ID or URL">
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="loadTesterAssetSlot('pants')">Load</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="clearTesterSlot('pants')">✕</button>
+                  </div>
+                  <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                    <span id="testerPantsLabel" style="font-size:11.5px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">None</span>
+                    <label class="btn btn-secondary btn-sm" style="cursor:pointer; font-size:11px; padding:3px 9px;">
+                      Upload PNG
+                      <input type="file" accept="image/png,image/*" style="display:none;" onchange="handleTesterFileUpload('pants', this)">
+                    </label>
+                  </div>
+                </div>
+
+                <div class="tester-group">
+                  <div class="tester-group-title">Classic T-Shirt</div>
+                  <div style="display:flex; gap:6px; margin-bottom:6px;">
+                    <input type="text" id="testerTshirtInput" class="form-input" style="padding:7px 10px; font-size:12.5px;" placeholder="T-Shirt Asset ID or URL">
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="loadTesterAssetSlot('tshirt')">Load</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="clearTesterSlot('tshirt')">✕</button>
+                  </div>
+                  <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                    <span id="testerTshirtLabel" style="font-size:11.5px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">None</span>
+                    <label class="btn btn-secondary btn-sm" style="cursor:pointer; font-size:11px; padding:3px 9px;">
+                      Upload PNG
+                      <input type="file" accept="image/png,image/*" style="display:none;" onchange="handleTesterFileUpload('tshirt', this)">
+                    </label>
+                  </div>
+                </div>
+
+                <div id="testerStatusMsg" style="font-size:12px; color:var(--muted); margin-top:6px;">Ready — load any Shirt/Pants/T-Shirt ID, player, or local PNG.</div>
+              </div>
+
+              <div class="tester-viewport-wrap">
+                <canvas id="clothingTesterCanvas" width="520" height="520"></canvas>
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:10px; font-size:12px; color:var(--muted);">
+                  <span>Drag to orbit · Scroll wheel to zoom</span>
+                  <span id="testerCameraReadout" class="mono">Rig: R6</span>
+                </div>
+              </div>
+            </div>
+          </div>
 
           <!-- Sign In Form (Logged Out) -->
           <div id="authPanelLogin">
@@ -3093,7 +3575,7 @@
     const selectedUserIds = new Set();
 
     // Social Network, Friends & Messaging state
-    let currentSocialTab = 'social';
+    let currentSocialTab = 'lookup';
     let currentSocialSubtab = 'friends';
     let friendsList = [];
     let friendRequestsList = [];
@@ -3158,6 +3640,17 @@
       return data;
     }
 
+    function hasValidLicense() {
+      if (!currentUser || !currentKey) return false;
+      const status = String(currentKey.status || 'active').toLowerCase();
+      if (status !== 'active') return false;
+      if (currentKey.expires_at) {
+        const exp = Date.parse(currentKey.expires_at);
+        if (!Number.isNaN(exp) && exp <= Date.now()) return false;
+      }
+      return true;
+    }
+
     // Navigation and Routing
     function showSection(sectionId) {
       if (sectionId === "admin" && !isDeveloperUser()) {
@@ -3172,13 +3665,17 @@
       const navBtn = document.getElementById(`nav-btn-${sectionId}`);
       if (navBtn) navBtn.classList.add('active');
 
+      const acctBtn = document.getElementById('nav-btn-account');
+      if (acctBtn) acctBtn.style.borderColor = (sectionId === 'account') ? 'var(--accent)' : '';
+
       window.scrollTo({ top: 0, behavior: "smooth" });
 
       if (sectionId === "admin") {
         refreshAdminData();
       }
-      if (sectionId === "account" && currentUser) {
-        loadSocialData();
+      if (sectionId === "account" && currentUser && hasValidLicense()) {
+        if (currentSocialTab === 'social') loadSocialData();
+        if (currentSocialTab === 'tester') initTesterOnce();
       }
     }
 
@@ -3440,25 +3937,44 @@
       }
     }
 
-    // User Tabs (Logged In: Tab 1 Friends/Requests/DMs, Tab 2 Profile/License)
+    // Dashboard Tabs (Lookup, 3D Clothing Tester, Friends & Social, Profile & License)
     function setUserTab(tab) {
-      currentSocialTab = tab;
-      const btnSocial = document.getElementById('tabBtnSocial');
-      const btnProfile = document.getElementById('tabBtnProfile');
-      const panelSocial = document.getElementById('userPanelSocial');
-      const panelProfile = document.getElementById('userPanelProfile');
+      if (currentUser && !hasValidLicense()) {
+        const pAct = document.getElementById('userPanelActivate');
+        ['userPanelLookup', 'userPanelTester', 'userPanelSocial', 'userPanelProfile'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.style.display = 'none';
+        });
+        if (pAct) pAct.style.display = 'block';
+        return;
+      }
 
-      if (tab === 'social') {
-        if (btnSocial) btnSocial.classList.add('active');
-        if (btnProfile) btnProfile.classList.remove('active');
-        if (panelSocial) panelSocial.style.display = 'block';
-        if (panelProfile) panelProfile.style.display = 'none';
-        loadSocialData();
-      } else {
-        if (btnSocial) btnSocial.classList.remove('active');
-        if (btnProfile) btnProfile.classList.add('active');
-        if (panelSocial) panelSocial.style.display = 'none';
-        if (panelProfile) panelProfile.style.display = 'block';
+      const validTabs = ['lookup', 'tester', 'social', 'profile'];
+      if (!validTabs.includes(tab)) tab = 'lookup';
+      currentSocialTab = tab;
+
+      const map = {
+        lookup: ['tabBtnLookup', 'userPanelLookup'],
+        tester: ['tabBtnTester', 'userPanelTester'],
+        social: ['tabBtnSocial', 'userPanelSocial'],
+        profile: ['tabBtnProfile', 'userPanelProfile']
+      };
+
+      const pAct = document.getElementById('userPanelActivate');
+      if (pAct) pAct.style.display = 'none';
+
+      Object.entries(map).forEach(([k, [btnId, panelId]]) => {
+        const b = document.getElementById(btnId);
+        const p = document.getElementById(panelId);
+        const active = (k === tab);
+        if (b) b.classList.toggle('active', active);
+        if (p) p.style.display = active ? 'block' : 'none';
+      });
+
+      if (tab === 'social') loadSocialData();
+      if (tab === 'tester') {
+        initTesterOnce();
+        requestAnimationFrame(() => renderTesterCanvas());
       }
     }
 
@@ -3492,7 +4008,9 @@
         localStorage.setItem(LS_KEY, JSON.stringify(currentKey));
         clearLegacyAdminStorage();
 
+        currentSocialTab = 'lookup';
         updateAuthState();
+        showSection('account');
         alert(`Welcome back, ${currentUser.username}!`);
       } catch (err) {
         alert(`Error: ${err.message}`);
@@ -3854,15 +4372,16 @@
       }
     }
 
-    // Handle Key Redeem
-    async function handleRedeem(e) {
-      e.preventDefault();
+    // Handle Key Redeem (Profile Tab & License Gate)
+    async function redeemLicenseCode(code, btn, inputEl) {
       if (!currentUser || !currentSessionToken) return alert("Please sign in first.");
+      if (!code) return;
 
-      const code = document.getElementById('redeemKeyInput').value.trim().toUpperCase();
-      const btn = document.getElementById('redeemSubmitBtn');
-      btn.disabled = true;
-      btn.innerText = "Activating...";
+      const origText = btn ? btn.innerText : 'Redeem Key';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerText = "Activating...";
+      }
 
       try {
         const res = await callRpc("speg_redeem_key", {
@@ -3883,15 +4402,35 @@
         localStorage.setItem(LS_USER, JSON.stringify(currentUser));
         localStorage.setItem(LS_KEY, JSON.stringify(currentKey));
 
+        currentSocialTab = 'lookup';
         updateAuthState();
+        showSection('account');
         alert(res.message || "License key activated successfully!");
       } catch (err) {
         alert(`Error: ${err.message}`);
       } finally {
-        btn.disabled = false;
-        btn.innerText = "Redeem Key";
-        document.getElementById('redeemKeyInput').value = "";
+        if (btn) {
+          btn.disabled = false;
+          btn.innerText = origText;
+        }
+        if (inputEl) inputEl.value = "";
       }
+    }
+
+    async function handleRedeem(e) {
+      e.preventDefault();
+      const inputEl = document.getElementById('redeemKeyInput');
+      const code = inputEl.value.trim().toUpperCase();
+      const btn = document.getElementById('redeemSubmitBtn');
+      await redeemLicenseCode(code, btn, inputEl);
+    }
+
+    async function handleActivateRedeem(e) {
+      e.preventDefault();
+      const inputEl = document.getElementById('activateKeyInput');
+      const code = inputEl.value.trim().toUpperCase();
+      const btn = document.getElementById('activateSubmitBtn');
+      await redeemLicenseCode(code, btn, inputEl);
     }
 
     // Generate New Key Code (Regenerates code, keeps same license record)
@@ -3978,14 +4517,20 @@
 
       const authTabs = document.getElementById('authTabsContainer');
       const userTabs = document.getElementById('userTabsContainer');
+      const dashBar = document.getElementById('dashHeaderBar');
+      const acctContainer = document.getElementById('accountContainer');
       const panelLogin = document.getElementById('authPanelLogin');
       const panelRegister = document.getElementById('authPanelRegister');
+      const panelActivate = document.getElementById('userPanelActivate');
+      const panelLookup = document.getElementById('userPanelLookup');
+      const panelTester = document.getElementById('userPanelTester');
       const panelSocial = document.getElementById('userPanelSocial');
       const panelProfile = document.getElementById('userPanelProfile');
 
       if (currentUser) {
-        topUsername.innerText = `@${currentUser.username}`;
-        if (mobileTopUsername) mobileTopUsername.innerText = `@${currentUser.username}`;
+        const licensed = hasValidLicense();
+        topUsername.innerText = licensed ? `Dashboard · @${currentUser.username}` : `@${currentUser.username} (Unlicensed)`;
+        if (mobileTopUsername) mobileTopUsername.innerText = licensed ? `Dashboard · @${currentUser.username}` : `@${currentUser.username}`;
 
         if (currentUser.avatar_data && currentUser.avatar_data.startsWith('data:image')) {
           topAvatar.innerHTML = `<img src="${currentUser.avatar_data}" alt="avatar">`;
@@ -4007,13 +4552,10 @@
         }
 
         if (authTabs) authTabs.style.display = 'none';
-        if (userTabs) userTabs.style.display = 'flex';
         if (panelLogin) panelLogin.style.display = 'none';
         if (panelRegister) panelRegister.style.display = 'none';
 
-        setUserTab(currentSocialTab || 'social');
-
-        document.getElementById('profileUsername').innerHTML = `${currentUser.username} ${isDeveloper ? '<span class="badge badge-dev">🔨 Developer</span>' : ''}`;
+        document.getElementById('profileUsername').innerHTML = `${escapeHtml(currentUser.username)} ${isDeveloper ? '<span class="badge badge-dev">🔨 Developer</span>' : ''}`;
         document.getElementById('profileEmail').innerText = currentUser.email;
 
         const profileAvatar = document.getElementById('profileBigAvatar');
@@ -4041,9 +4583,49 @@
           if (refreshBtn) refreshBtn.style.display = 'none';
         }
 
-        startSocialPolling();
+        if (licensed) {
+          if (acctContainer) acctContainer.classList.add('dashboard-wide');
+          if (dashBar) dashBar.style.display = 'flex';
+          if (userTabs) userTabs.style.display = 'flex';
+          if (panelActivate) panelActivate.style.display = 'none';
+          const badgeEl = document.getElementById('dashLicenseBadge');
+          const subEl = document.getElementById('dashUserSub');
+          if (badgeEl) {
+            badgeEl.className = `badge badge-${currentKey.status || 'active'}`;
+            badgeEl.innerText = `${currentKey.tier || 'Licensed'} · ${currentKey.status || 'active'}`;
+          }
+          if (subEl) subEl.innerText = `@${currentUser.username}`;
+          setUserTab(currentSocialTab || 'lookup');
+          startSocialPolling();
+        } else {
+          if (acctContainer) acctContainer.classList.remove('dashboard-wide');
+          if (dashBar) dashBar.style.display = 'none';
+          if (userTabs) userTabs.style.display = 'none';
+          if (panelLookup) panelLookup.style.display = 'none';
+          if (panelTester) panelTester.style.display = 'none';
+          if (panelSocial) panelSocial.style.display = 'none';
+          if (panelProfile) panelProfile.style.display = 'none';
+          if (panelActivate) panelActivate.style.display = 'block';
+
+          const actBadge = document.getElementById('activateStatusBadge');
+          const actDesc = document.getElementById('activateDescText');
+          if (actBadge) {
+            const st = currentKey ? String(currentKey.status || 'expired').toUpperCase() : 'NO ACTIVE KEY';
+            actBadge.innerText = `🔒 License Required (${st})`;
+          }
+          if (actDesc) {
+            if (currentKey) {
+              actDesc.innerText = `Signed in as @${currentUser.username}, but your license key (${currentKey.key_code || 'key'}) is currently ${currentKey.status || 'inactive'}${currentKey.expires_at ? ' / expired' : ''}. Activate a valid license key below to access the Spegtility Dashboard.`;
+            } else {
+              actDesc.innerText = `Signed in as @${currentUser.username}. Your account does not currently have an active Spegtility license key. Activate a valid license key below to unlock the Spegtility Dashboard, API Lookup, 3D Clothing Tester, and Friends & Social tools.`;
+            }
+          }
+          if (socialPollingTimer) clearInterval(socialPollingTimer);
+        }
 
       } else {
+        if (acctContainer) acctContainer.classList.remove('dashboard-wide');
+        if (dashBar) dashBar.style.display = 'none';
         topUsername.innerText = "Sign In";
         topAvatar.innerText = "👤";
         adminNavBtn.style.display = 'none';
@@ -4054,6 +4636,9 @@
 
         if (authTabs) authTabs.style.display = 'flex';
         if (userTabs) userTabs.style.display = 'none';
+        if (panelActivate) panelActivate.style.display = 'none';
+        if (panelLookup) panelLookup.style.display = 'none';
+        if (panelTester) panelTester.style.display = 'none';
         if (panelSocial) panelSocial.style.display = 'none';
         if (panelProfile) panelProfile.style.display = 'none';
         if (socialPollingTimer) clearInterval(socialPollingTimer);
@@ -6131,6 +6716,1155 @@
       updateShowcaseScroll();
     }
 
+    // ========================================================================
+    // WEB DASHBOARD: ROBLOX API LOOKUP & 3D CLOTHING TESTER
+    // ========================================================================
+    const ROPROXY_ASSET = "https://assetdelivery.roproxy.com/v1/asset/?id=";
+    const webLookupState = {
+      mode: 'auto',
+      reqId: 0,
+      recent: [],
+      player: null,
+      asset: null,
+      group: null,
+      game: null,
+      activeTab: 'asset',
+      assetBytes: null,
+      templateBlobUrl: null,
+      templateBytes: null
+    };
+
+    function setWebLookupMode(m) {
+      webLookupState.mode = m;
+      document.querySelectorAll('#webLookupModeRow .mode-pill').forEach(b => {
+        b.classList.toggle('active', b.dataset.mode === m);
+      });
+    }
+
+    function fmtNum(n) {
+      if (n === null || n === undefined || Number.isNaN(Number(n))) return '0';
+      return Number(n).toLocaleString();
+    }
+
+    function fmtDateShort(iso) {
+      if (!iso) return '—';
+      const d = new Date(iso);
+      return Number.isNaN(d.getTime()) ? String(iso) : d.toISOString().split('T')[0];
+    }
+
+    function assetTypeName(id) {
+      const map = {
+        1: 'Image', 2: 'Classic T-Shirt', 3: 'Audio', 4: 'Mesh', 5: 'Lua',
+        8: 'Hat', 9: 'Place', 10: 'Model', 11: 'Classic Shirt', 12: 'Classic Pants',
+        13: 'Decal', 17: 'Head', 18: 'Face', 19: 'Gear', 21: 'Badge', 24: 'Animation',
+        27: 'Torso', 28: 'Right Arm', 29: 'Left Arm', 30: 'Left Leg', 31: 'Right Leg',
+        32: 'Package', 38: 'Plugin', 40: 'MeshPart', 41: 'Hair Accessory',
+        42: 'Face Accessory', 43: 'Neck Accessory', 44: 'Shoulder Accessory',
+        45: 'Front Accessory', 46: 'Back Accessory', 47: 'Waist Accessory',
+        48: 'Climb Animation', 49: 'Death Animation', 50: 'Fall Animation',
+        51: 'Idle Animation', 52: 'Jump Animation', 53: 'Run Animation',
+        54: 'Swim Animation', 55: 'Walk Animation', 56: 'Pose Animation',
+        61: 'Emote Animation', 64: '3D T-Shirt', 65: '3D Shirt', 66: '3D Sweater',
+        67: '3D Jacket', 68: '3D Pants', 69: '3D Shorts', 70: 'Left Shoe', 71: 'Right Shoe',
+        72: 'Dress / Skirt', 79: 'Dynamic Head'
+      };
+      return map[id] || `Type #${id}`;
+    }
+
+    function isTemplateAssetType(typeId) {
+      return [1, 2, 11, 12, 13].includes(Number(typeId));
+    }
+
+    function sanitizeFilename(s) {
+      return String(s || 'asset').replace(/[^a-zA-Z0-9._-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 60) || 'asset';
+    }
+
+    function triggerBlobDownload(bytes, filename) {
+      const blob = new Blob([bytes], { type: 'application/octet-stream' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+
+    function guessAssetExt(bytes, typeId = 0) {
+      if (!bytes || !bytes.length) return 'bin';
+      if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return 'png';
+      if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return 'jpg';
+      const head = new TextDecoder('latin1').decode(bytes.slice(0, Math.min(256, bytes.length)));
+      if (head.startsWith('GIF87a') || head.startsWith('GIF89a')) return 'gif';
+      if (head.startsWith('RIFF') && head.slice(8, 12) === 'WEBP') return 'webp';
+      if (head.startsWith('RIFF') && head.slice(8, 12) === 'WAVE') return 'wav';
+      if (head.startsWith('version ')) return 'mesh';
+      if (head.startsWith('<roblox!')) return 'rbxm';
+      if (head.includes('<roblox')) return 'rbxmx';
+      if (head.startsWith('OggS')) return 'ogg';
+      if (head.startsWith('ID3')) return 'mp3';
+      if (Number(typeId) === 4 || Number(typeId) === 40) return 'mesh';
+      if (Number(typeId) === 1 || Number(typeId) === 13) return 'png';
+      if (Number(typeId) === 3) return 'ogg';
+      return 'rbxm';
+    }
+
+    function classifyLinkedRole(prop) {
+      const low = String(prop || '').toLowerCase();
+      if (low.includes('mesh')) return 'Mesh';
+      if (low === 'shirttemplate') return 'Shirt Template';
+      if (low === 'pantstemplate') return 'Pants Template';
+      if (low === 'graphic') return 'T-Shirt Graphic';
+      if (low === 'colormap') return 'ColorMap Texture';
+      if (low === 'normalmap') return 'NormalMap Texture';
+      if (low === 'roughnessmap') return 'Roughness Texture';
+      if (low === 'metalnessmap') return 'Metalness Texture';
+      if (low.includes('overlaytexture')) return 'Overlay Texture';
+      if (low.includes('basetexture')) return 'Base Texture';
+      if (low.includes('texture')) return 'Texture';
+      if (low.includes('sound') || low.includes('audio')) return 'Audio';
+      if (low.includes('anim')) return 'Animation';
+      return prop || 'Linked Asset';
+    }
+
+    function extractLinkedAssetsFromBytes(bytes, selfId) {
+      const text = new TextDecoder('latin1').decode(bytes);
+      const out = [];
+      const seen = new Set();
+      const xmlRe = /<Content\s+name="([^"]+)"[^>]*>([\s\S]*?)<\/Content>/gi;
+      const urlRe = /(?:rbxassetid:\/\/|roblox\.com\/asset\/\?id=|\?id=)(\d+)/i;
+      let m;
+      while ((m = xmlRe.exec(text)) !== null) {
+        const um = urlRe.exec(m[2]);
+        if (um) {
+          const id = parseInt(um[1], 10);
+          if (id > 0 && id !== selfId && !seen.has(id)) {
+            seen.add(id);
+            out.push({ role: classifyLinkedRole(m[1]), id });
+          }
+        }
+      }
+      const rawRe = /(?:rbxassetid:\/\/|roblox\.com\/asset\/\?id=)(\d+)/gi;
+      while ((m = rawRe.exec(text)) !== null) {
+        const id = parseInt(m[1], 10);
+        if (id > 0 && id !== selfId && !seen.has(id)) {
+          seen.add(id);
+          const pre = text.slice(Math.max(0, m.index - 48), m.index).toLowerCase();
+          let role = 'Linked Asset';
+          if (pre.includes('mesh')) role = 'Mesh';
+          else if (pre.includes('tex') || pre.includes('map') || pre.includes('shirt') || pre.includes('pants') || pre.includes('graphic')) role = 'Texture';
+          else if (pre.includes('sound') || pre.includes('audio')) role = 'Audio';
+          else if (pre.includes('anim')) role = 'Animation';
+          out.push({ role, id });
+        }
+      }
+      return out;
+    }
+
+    function parseWebLookupQuery(raw, forcedMode) {
+      const s = raw.trim();
+      if (!s) return { kind: 'invalid' };
+      const uMatch = s.match(/roblox\.com\/users\/(\d+)/i);
+      if (uMatch) return { kind: 'numeric', id: parseInt(uMatch[1], 10), mode: 'player' };
+      const aMatch = s.match(/roblox\.com\/(?:catalog|library|bundles|item)\/(\d+)/i);
+      if (aMatch) return { kind: 'numeric', id: parseInt(aMatch[1], 10), mode: 'asset' };
+      const gMatch = s.match(/roblox\.com\/(?:groups|communities)\/(\d+)/i);
+      if (gMatch) return { kind: 'numeric', id: parseInt(gMatch[1], 10), mode: 'group' };
+      const gmMatch = s.match(/roblox\.com\/games\/(\d+)/i);
+      if (gmMatch) return { kind: 'numeric', id: parseInt(gmMatch[1], 10), mode: 'game' };
+      if (/^\d+$/.test(s)) return { kind: 'numeric', id: parseInt(s, 10), mode: forcedMode };
+      const qNum = s.match(/(?:rbxassetid:\/\/|\?id=)(\d+)/i);
+      if (qNum) return { kind: 'numeric', id: parseInt(qNum[1], 10), mode: 'asset' };
+      if ((forcedMode === 'auto' || forcedMode === 'player') && /^[A-Za-z0-9_]{2,20}$/.test(s)) {
+        return { kind: 'username', username: s };
+      }
+      return { kind: 'invalid' };
+    }
+
+    function addRecentLookup(q, mode) {
+      const label = String(q);
+      webLookupState.recent = [{ q: label, mode }, ...webLookupState.recent.filter(r => r.q !== label || r.mode !== mode)].slice(0, 7);
+      const wrap = document.getElementById('webLookupRecent');
+      if (!wrap) return;
+      wrap.innerHTML = webLookupState.recent.map(r =>
+        `<button type="button" class="btn btn-secondary btn-sm" style="padding:3px 9px; font-size:11.5px;" onclick="quickWebLookup('${escapeHtml(r.q)}', '${r.mode}')">${escapeHtml(r.q)} (${r.mode})</button>`
+      ).join('');
+    }
+
+    function quickWebLookup(q, mode = 'auto') {
+      const inp = document.getElementById('webLookupInput');
+      if (inp) inp.value = q;
+      setWebLookupMode(mode);
+      runWebLookup(q, mode);
+    }
+
+    async function fetchJsonSafe(url, opts = {}) {
+      const r = await fetch(url, opts);
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return await r.json();
+    }
+
+    async function resolveRobloxUsername(name) {
+      try {
+        const res = await fetchJsonSafe(`https://users.roproxy.com/v1/users/search?keyword=${encodeURIComponent(name)}&limit=10`);
+        if (Array.isArray(res.data) && res.data.length) {
+          const exact = res.data.find(u => String(u.name || '').toLowerCase() === name.toLowerCase());
+          return (exact || res.data[0]).id;
+        }
+      } catch (e) {}
+      const post = await fetchJsonSafe('https://users.roproxy.com/v1/usernames/users', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ usernames: [name], excludeBannedUsers: false })
+      });
+      if (Array.isArray(post.data) && post.data.length) return post.data[0].id;
+      throw new Error(`Player "${name}" not found.`);
+    }
+
+    async function fetchWebPlayer(id) {
+      const u = await fetchJsonSafe(`https://users.roproxy.com/v1/users/${id}`);
+      if (!u.id) throw new Error('Player not found');
+      const [friendsR, followersR, followingR, bodyThumbR, headThumbR, avatarR, groupsR, badgesR] = await Promise.allSettled([
+        fetchJsonSafe(`https://friends.roproxy.com/v1/users/${id}/friends/count`),
+        fetchJsonSafe(`https://friends.roproxy.com/v1/users/${id}/followers/count`),
+        fetchJsonSafe(`https://friends.roproxy.com/v1/users/${id}/followings/count`),
+        fetchJsonSafe(`https://thumbnails.roproxy.com/v1/users/avatar?userIds=${id}&size=420x420&format=Png&isCircular=false`),
+        fetchJsonSafe(`https://thumbnails.roproxy.com/v1/users/avatar-headshot?userIds=${id}&size=180x180&format=Png&isCircular=false`),
+        fetchJsonSafe(`https://avatar.roproxy.com/v1/users/${id}/avatar`),
+        fetchJsonSafe(`https://groups.roproxy.com/v2/users/${id}/groups/roles`),
+        fetchJsonSafe(`https://badges.roproxy.com/v1/users/${id}/badges?limit=24&sortOrder=Desc`)
+      ]);
+      const worn = avatarR.status === 'fulfilled' && Array.isArray(avatarR.value.assets) ? avatarR.value.assets : [];
+      let wornThumbs = {};
+      if (worn.length) {
+        try {
+          const tRes = await fetchJsonSafe(`https://thumbnails.roproxy.com/v1/assets?assetIds=${worn.slice(0, 30).map(a => a.id).join(',')}&size=150x150&format=Png&isCircular=false`);
+          (tRes.data || []).forEach(d => { if (d.imageUrl) wornThumbs[d.targetId] = d.imageUrl; });
+        } catch (e) {}
+      }
+      return {
+        user: u,
+        friends: friendsR.status === 'fulfilled' ? friendsR.value.count : 0,
+        followers: followersR.status === 'fulfilled' ? followersR.value.count : 0,
+        following: followingR.status === 'fulfilled' ? followingR.value.count : 0,
+        bodyUrl: bodyThumbR.status === 'fulfilled' ? bodyThumbR.value.data?.[0]?.imageUrl : null,
+        headUrl: headThumbR.status === 'fulfilled' ? headThumbR.value.data?.[0]?.imageUrl : null,
+        avatar: avatarR.status === 'fulfilled' ? avatarR.value : null,
+        worn,
+        wornThumbs,
+        groups: groupsR.status === 'fulfilled' ? (groupsR.value.data || []) : [],
+        badges: badgesR.status === 'fulfilled' ? (badgesR.value.data || []) : []
+      };
+    }
+
+    async function fetchWebAsset(id) {
+      const details = await fetchJsonSafe(`https://economy.roproxy.com/v2/assets/${id}/details`);
+      if (!details.AssetId) throw new Error('Asset not found');
+      const [thumbR, deliveryR] = await Promise.allSettled([
+        fetchJsonSafe(`https://thumbnails.roproxy.com/v1/assets?assetIds=${details.AssetId}&size=420x420&format=Png&isCircular=false`),
+        fetch(`${ROPROXY_ASSET}${details.AssetId}`).then(async r => {
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          return new Uint8Array(await r.arrayBuffer());
+        })
+      ]);
+      const rawBytes = deliveryR.status === 'fulfilled' ? deliveryR.value : null;
+      const linked = rawBytes ? extractLinkedAssetsFromBytes(rawBytes, details.AssetId) : [];
+
+      let templateBytes = null;
+      let templateId = null;
+      if (isTemplateAssetType(details.AssetTypeId)) {
+        const tplLink = linked.find(l => l.role.includes('Template') || l.role.includes('Graphic') || l.role === 'Texture');
+        const targetTid = details.AssetTypeId === 1 ? details.AssetId : (tplLink ? tplLink.id : null);
+        if (targetTid) {
+          templateId = targetTid;
+          try {
+            const tr = await fetch(`${ROPROXY_ASSET}${targetTid}`);
+            if (tr.ok) {
+              const tb = new Uint8Array(await tr.arrayBuffer());
+              if (tb[0] === 0x89 && tb[1] === 0x50) {
+                templateBytes = tb;
+              } else {
+                const subLinks = extractLinkedAssetsFromBytes(tb, targetTid);
+                if (subLinks.length) {
+                  const sr = await fetch(`${ROPROXY_ASSET}${subLinks[0].id}`);
+                  if (sr.ok) templateBytes = new Uint8Array(await sr.arrayBuffer());
+                }
+              }
+            }
+          } catch (e) {}
+        } else if (rawBytes && rawBytes[0] === 0x89 && rawBytes[1] === 0x50) {
+          templateId = details.AssetId;
+          templateBytes = rawBytes;
+        }
+      }
+
+      return {
+        details,
+        thumbUrl: thumbR.status === 'fulfilled' ? thumbR.value.data?.[0]?.imageUrl : null,
+        rawBytes,
+        deliveryErr: deliveryR.status === 'rejected' ? deliveryR.reason?.message : null,
+        linked,
+        templateId,
+        templateBytes
+      };
+    }
+
+    async function fetchWebGroup(id) {
+      const g = await fetchJsonSafe(`https://groups.roproxy.com/v1/groups/${id}`);
+      if (!g.id) throw new Error('Group not found');
+      const [rolesR, iconR] = await Promise.allSettled([
+        fetchJsonSafe(`https://groups.roproxy.com/v1/groups/${id}/roles`),
+        fetchJsonSafe(`https://thumbnails.roproxy.com/v1/groups/icons?groupIds=${id}&size=420x420&format=Png&isCircular=false`)
+      ]);
+      return {
+        group: g,
+        roles: rolesR.status === 'fulfilled' ? (rolesR.value.roles || []) : [],
+        iconUrl: iconR.status === 'fulfilled' ? iconR.value.data?.[0]?.imageUrl : null
+      };
+    }
+
+    async function fetchWebGame(id) {
+      let uid = id;
+      try {
+        const uRes = await fetchJsonSafe(`https://apis.roproxy.com/universes/v1/places/${id}/universe`);
+        if (uRes && uRes.universeId > 0) uid = uRes.universeId;
+      } catch (e) {}
+      const gRes = await fetchJsonSafe(`https://games.roproxy.com/v1/games?universeIds=${uid}`);
+      const gm = gRes.data && gRes.data[0];
+      if (!gm || !gm.id) throw new Error('Game not found');
+      const [iconR, badgesR] = await Promise.allSettled([
+        fetchJsonSafe(`https://thumbnails.roproxy.com/v1/games/icons?universeIds=${uid}&size=512x512&format=Png&isCircular=false`),
+        fetchJsonSafe(`https://badges.roproxy.com/v1/universes/${uid}/badges?limit=24&sortOrder=Desc`)
+      ]);
+      return {
+        game: gm,
+        iconUrl: iconR.status === 'fulfilled' ? iconR.value.data?.[0]?.imageUrl : null,
+        badges: badgesR.status === 'fulfilled' ? (badgesR.value.data || []) : []
+      };
+    }
+
+    async function runWebLookup(overrideQ = null, overrideMode = null) {
+      const inp = document.getElementById('webLookupInput');
+      const raw = overrideQ !== null ? String(overrideQ) : (inp ? inp.value : '');
+      const mode = overrideMode !== null ? overrideMode : webLookupState.mode;
+      const statusEl = document.getElementById('webLookupStatus');
+      const outEl = document.getElementById('webLookupOutput');
+      const tabsEl = document.getElementById('webLookupResultTabs');
+      const btn = document.getElementById('webLookupSubmitBtn');
+
+      const parsed = parseWebLookupQuery(raw, mode);
+      if (parsed.kind === 'invalid') {
+        if (statusEl) { statusEl.style.color = 'var(--danger)'; statusEl.innerText = 'Enter a valid Roblox Player ID, Asset ID, Group ID, Game ID, username, or link.'; }
+        return;
+      }
+
+      const rid = ++webLookupState.reqId;
+      webLookupState.player = null;
+      webLookupState.asset = null;
+      webLookupState.group = null;
+      webLookupState.game = null;
+      webLookupState.assetBytes = null;
+      if (webLookupState.templateBlobUrl) {
+        URL.revokeObjectURL(webLookupState.templateBlobUrl);
+        webLookupState.templateBlobUrl = null;
+      }
+      if (tabsEl) tabsEl.style.display = 'none';
+      if (outEl) outEl.innerHTML = '';
+      if (statusEl) { statusEl.style.color = 'var(--accent)'; statusEl.innerText = `Looking up ${raw.trim()}...`; }
+      if (btn) { btn.disabled = true; btn.innerText = 'Looking up...'; }
+
+      try {
+        addRecentLookup(parsed.kind === 'username' ? parsed.username : parsed.id, parsed.kind === 'username' ? 'player' : parsed.mode);
+        if (parsed.kind === 'username') {
+          const pid = await resolveRobloxUsername(parsed.username);
+          const pData = await fetchWebPlayer(pid);
+          if (rid !== webLookupState.reqId) return;
+          webLookupState.player = pData;
+          webLookupState.activeTab = 'player';
+        } else {
+          const m = parsed.mode;
+          const tasks = {};
+          if (m === 'auto' || m === 'player') tasks.player = fetchWebPlayer(parsed.id);
+          if (m === 'auto' || m === 'asset') tasks.asset = fetchWebAsset(parsed.id);
+          if (m === 'auto' || m === 'group') tasks.group = fetchWebGroup(parsed.id);
+          if (m === 'auto' || m === 'game') tasks.game = fetchWebGame(parsed.id);
+          const entries = Object.entries(tasks);
+          const settled = await Promise.allSettled(entries.map(([, p]) => p));
+          if (rid !== webLookupState.reqId) return;
+          entries.forEach(([k], idx) => {
+            if (settled[idx].status === 'fulfilled') webLookupState[k] = settled[idx].value;
+          });
+          const priority = m === 'auto' ? ['player', 'asset', 'group', 'game'] : [m, 'player', 'asset', 'group', 'game'];
+          webLookupState.activeTab = priority.find(k => webLookupState[k]) || 'asset';
+        }
+
+        const foundNames = [];
+        if (webLookupState.player) foundNames.push(`Player: @${webLookupState.player.user.name}`);
+        if (webLookupState.asset) foundNames.push(`Asset: ${webLookupState.asset.details.Name}`);
+        if (webLookupState.group) foundNames.push(`Group: ${webLookupState.group.group.name}`);
+        if (webLookupState.game) foundNames.push(`Game: ${webLookupState.game.game.name}`);
+
+        if (!foundNames.length) {
+          if (statusEl) { statusEl.style.color = 'var(--danger)'; statusEl.innerText = 'No matching Roblox Player, Asset, Group, or Game found.'; }
+        } else {
+          if (statusEl) { statusEl.style.color = 'var(--muted)'; statusEl.innerText = 'Loaded ' + foundNames.join(' · '); }
+        }
+        renderWebLookupResults();
+      } catch (err) {
+        if (rid === webLookupState.reqId && statusEl) {
+          statusEl.style.color = 'var(--danger)';
+          statusEl.innerText = err.message || 'Lookup failed';
+        }
+      } finally {
+        if (btn) { btn.disabled = false; btn.innerText = 'Look Up'; }
+      }
+    }
+
+    function setWebLookupResultTab(tab) {
+      webLookupState.activeTab = tab;
+      renderWebLookupResults();
+    }
+
+    async function downloadLinkedWebAsset(assetId, role, btnEl) {
+      const orig = btnEl ? btnEl.innerText : 'Download';
+      if (btnEl) { btnEl.disabled = true; btnEl.innerText = 'Fetching...'; }
+      try {
+        const res = await fetch(`${ROPROXY_ASSET}${assetId}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const bytes = new Uint8Array(await res.arrayBuffer());
+        const ext = guessAssetExt(bytes, role.toLowerCase().includes('mesh') ? 4 : role.toLowerCase().includes('tex') ? 1 : 0);
+        triggerBlobDownload(bytes, `${sanitizeFilename(role)}_${assetId}.${ext}`);
+      } catch (err) {
+        alert(`Could not download asset ${assetId}: ${err.message}`);
+      } finally {
+        if (btnEl) { btnEl.disabled = false; btnEl.innerText = orig; }
+      }
+    }
+
+    function downloadMainWebAsset() {
+      const a = webLookupState.asset;
+      if (!a || !a.rawBytes) return alert('Raw asset file unavailable for download.');
+      const ext = guessAssetExt(a.rawBytes, a.details.AssetTypeId);
+      triggerBlobDownload(a.rawBytes, `${sanitizeFilename(a.details.Name)}_${a.details.AssetId}.${ext}`);
+    }
+
+    function downloadWebTemplatePng() {
+      const a = webLookupState.asset;
+      if (!a || !a.templateBytes) return;
+      triggerBlobDownload(a.templateBytes, `${sanitizeFilename(a.details.Name)}_${a.templateId || a.details.AssetId}.png`);
+    }
+
+    function sendWebAssetToTester(assetId, typeId = 0) {
+      setUserTab('tester');
+      let slot = 'shirt';
+      if (Number(typeId) === 12) slot = 'pants';
+      else if (Number(typeId) === 2 || Number(typeId) === 1 || Number(typeId) === 13) slot = 'tshirt';
+      const inpId = slot === 'shirt' ? 'testerShirtInput' : slot === 'pants' ? 'testerPantsInput' : 'testerTshirtInput';
+      const el = document.getElementById(inpId);
+      if (el) el.value = String(assetId);
+      loadTesterAssetSlot(slot);
+    }
+
+    function formatMembershipLevel(m) {
+      const map = { 0: 'None (Everyone)', 1: 'Builders Club', 2: 'Turbo BC', 3: 'Outrageous BC', 4: 'Roblox Premium' };
+      return map[m] || `Level ${m}`;
+    }
+
+    function flattenExtraAssetRows(details) {
+      const known = new Set([
+        'AssetId', 'Name', 'Description', 'AssetTypeId', 'Creator', 'Created', 'Updated',
+        'PriceInRobux', 'PriceInTickets', 'Sales', 'IsForSale', 'IsPublicDomain',
+        'IsLimited', 'IsLimitedUnique', 'IsNew', 'IsCopyLocked', 'MinimumMembershipLevel',
+        'ContentRatingTypeId', 'IconImageAssetId', 'Remaining', 'ProductId', 'ProductType',
+        'CollectibleItemId', 'CollectiblesItemDetails'
+      ]);
+      const rows = [];
+      const fmtVal = (val) => {
+        if (val === null || val === undefined) return null;
+        if (typeof val === 'boolean') return val ? 'Yes' : 'No';
+        if (typeof val === 'number') return String(val);
+        if (typeof val === 'string') return val.trim() || null;
+        if (Array.isArray(val)) {
+          const pts = val.map(fmtVal).filter(Boolean);
+          return pts.length ? pts.join(', ') : null;
+        }
+        if (typeof val === 'object') {
+          const pts = Object.entries(val).map(([k, v]) => {
+            const s = fmtVal(v);
+            return s ? `${k}: ${s}` : null;
+          }).filter(Boolean);
+          return pts.length ? pts.join(' · ') : null;
+        }
+        return null;
+      };
+      Object.entries(details || {}).forEach(([k, v]) => {
+        if (known.has(k)) return;
+        const s = fmtVal(v);
+        if (s) rows.push([k, s]);
+      });
+      if (details && details.CollectiblesItemDetails && typeof details.CollectiblesItemDetails === 'object') {
+        Object.entries(details.CollectiblesItemDetails).forEach(([k, v]) => {
+          if (['TotalQuantity', 'CollectibleLowestResalePrice', 'IsLimited'].includes(k)) return;
+          const s = fmtVal(v);
+          if (s) rows.push([`Collectible ${k}`, s]);
+        });
+      }
+      return rows;
+    }
+
+    function renderWebLookupResults() {
+      const tabsEl = document.getElementById('webLookupResultTabs');
+      const outEl = document.getElementById('webLookupOutput');
+      if (!outEl || !tabsEl) return;
+
+      const available = [];
+      if (webLookupState.player) available.push(['player', `👤 Player: @${webLookupState.player.user.name}`]);
+      if (webLookupState.asset) available.push(['asset', `📦 Asset: ${webLookupState.asset.details.Name}`]);
+      if (webLookupState.group) available.push(['group', `🛡️ Group: ${webLookupState.group.group.name}`]);
+      if (webLookupState.game) available.push(['game', `🎮 Game: ${webLookupState.game.game.name}`]);
+
+      if (!available.length) {
+        tabsEl.style.display = 'none';
+        outEl.innerHTML = '';
+        return;
+      }
+
+      if (available.length > 1) {
+        tabsEl.style.display = 'flex';
+        tabsEl.innerHTML = available.map(([k, lbl]) =>
+          `<button type="button" class="mode-pill ${webLookupState.activeTab === k ? 'active' : ''}" onclick="setWebLookupResultTab('${k}')">${escapeHtml(lbl)}</button>`
+        ).join('');
+      } else {
+        tabsEl.style.display = 'none';
+      }
+
+      const tab = webLookupState.activeTab;
+      if (tab === 'asset' && webLookupState.asset) {
+        const a = webLookupState.asset;
+        const d = a.details;
+        const creator = d.Creator || {};
+        const creatorId = creator.Id || creator.CreatorTargetId || 0;
+        const creatorType = creator.CreatorType || 'User';
+        const cd = d.CollectiblesItemDetails || {};
+        const price = d.PriceInRobux > 0 ? `R$ ${fmtNum(d.PriceInRobux)}` : (d.IsForSale || d.IsPublicDomain ? 'Free' : 'Off Sale');
+        const ext = a.rawBytes ? guessAssetExt(a.rawBytes, d.AssetTypeId) : null;
+        const extraRows = flattenExtraAssetRows(d);
+        if (a.templateBytes && !webLookupState.templateBlobUrl) {
+          webLookupState.templateBlobUrl = URL.createObjectURL(new Blob([a.templateBytes], { type: 'image/png' }));
+        }
+
+        let linkedHtml = '';
+        if (a.linked.length) {
+          linkedHtml = a.linked.map(la => `
+            <div class="linked-asset-row">
+              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <span class="badge badge-dev">${escapeHtml(la.role)}</span>
+                <span class="lookup-link mono" onclick="quickWebLookup('${la.id}', 'asset')">Asset ID: ${la.id}</span>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="quickWebLookup('${la.id}', 'asset')">Look Up</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="navigator.clipboard?.writeText('${la.id}')">Copy ID</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="downloadLinkedWebAsset(${la.id}, '${escapeHtml(la.role)}', this)">Download</button>
+              </div>
+            </div>
+          `).join('');
+        } else {
+          linkedHtml = `<p style="font-size:12.5px; color:var(--muted); margin-top:6px;">${a.deliveryErr ? escapeHtml(a.deliveryErr) : 'No external mesh or texture sub-asset references found inside this asset file.'}</p>`;
+        }
+
+        outEl.innerHTML = `
+          <div class="lookup-subcard" style="margin-top:0;">
+            <div class="lookup-grid-2">
+              <div class="lookup-preview-box">${a.thumbUrl ? `<img src="${escapeHtml(a.thumbUrl)}" alt="Asset">` : '<span style="color:var(--muted);font-size:12px;">No Preview</span>'}</div>
+              <div>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+                  <h3 style="font-size:19px; font-weight:700;">${escapeHtml(d.Name)}</h3>
+                  <span class="badge badge-dev">${escapeHtml(assetTypeName(d.AssetTypeId))}</span>
+                  ${d.IsLimitedUnique ? '<span class="badge badge-pending">LimitedU</span>' : (d.IsLimited || cd.IsLimited ? '<span class="badge badge-pending">Limited</span>' : '')}
+                  ${d.IsForSale ? '<span class="badge badge-active">For Sale</span>' : (d.IsPublicDomain ? '<span class="badge badge-active">Public Domain</span>' : '')}
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
+                  <span class="mono" style="font-size:12.5px; color:var(--muted);">Asset ID: ${d.AssetId}</span>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="navigator.clipboard?.writeText('${d.AssetId}')">Copy ID</button>
+                  <a class="btn btn-secondary btn-sm" href="https://www.roblox.com/catalog/${d.AssetId}" target="_blank">Open on Roblox</a>
+                  ${ext ? `<button type="button" class="btn btn-primary btn-sm" onclick="downloadMainWebAsset()">Download (.${ext})</button>` : ''}
+                  ${isTemplateAssetType(d.AssetTypeId) ? `<button type="button" class="btn btn-primary btn-sm" onclick="sendWebAssetToTester(${d.AssetId}, ${d.AssetTypeId})">Send to Clothing Tester</button>` : ''}
+                </div>
+                <div class="lookup-chips">
+                  <div class="lookup-stat-chip"><span>Price</span><strong>${escapeHtml(price)}</strong></div>
+                  ${d.PriceInTickets != null ? `<div class="lookup-stat-chip"><span>Tickets</span><strong>${fmtNum(d.PriceInTickets)}</strong></div>` : ''}
+                  <div class="lookup-stat-chip"><span>Sales</span><strong>${fmtNum(d.Sales)}</strong></div>
+                  ${d.Remaining != null ? `<div class="lookup-stat-chip"><span>Remaining</span><strong>${fmtNum(d.Remaining)}</strong></div>` : ''}
+                  ${cd.TotalQuantity != null ? `<div class="lookup-stat-chip"><span>Stock</span><strong>${fmtNum(cd.TotalQuantity)}</strong></div>` : ''}
+                  ${cd.CollectibleLowestResalePrice != null ? `<div class="lookup-stat-chip"><span>Lowest Resale</span><strong>R$ ${fmtNum(cd.CollectibleLowestResalePrice)}</strong></div>` : ''}
+                </div>
+                <table class="lookup-meta-table">
+                  <tr><td>Creator</td><td>${creatorId > 0 ? `<span class="lookup-link" onclick="quickWebLookup('${creatorId}', '${creatorType === 'Group' ? 'group' : 'player'}')">${escapeHtml(creator.Name || 'Unknown')} (${escapeHtml(creatorType)}, ID: ${creatorId})${creator.HasVerifiedBadge ? ' ✓' : ''}</span>` : escapeHtml(creator.Name || 'Unknown')}</td></tr>
+                  <tr><td>Asset Type</td><td>${escapeHtml(assetTypeName(d.AssetTypeId))} (Type ID: ${d.AssetTypeId})</td></tr>
+                  <tr><td>Created / Updated</td><td>${fmtDateShort(d.Created)} / ${fmtDateShort(d.Updated)}</td></tr>
+                  <tr><td>Sale / Domain</td><td>For Sale: ${d.IsForSale ? 'Yes' : 'No'} · Public Domain: ${d.IsPublicDomain ? 'Yes' : 'No'}</td></tr>
+                  <tr><td>Flags</td><td>New: ${d.IsNew ? 'Yes' : 'No'} · Limited: ${d.IsLimited ? 'Yes' : 'No'} · LimitedU: ${d.IsLimitedUnique ? 'Yes' : 'No'} · Copy Locked: ${d.IsCopyLocked ? 'Yes' : 'No'}</td></tr>
+                  ${d.MinimumMembershipLevel != null ? `<tr><td>Min Membership</td><td>${escapeHtml(formatMembershipLevel(d.MinimumMembershipLevel))}</td></tr>` : ''}
+                  ${d.ContentRatingTypeId != null ? `<tr><td>Content Rating</td><td>${d.ContentRatingTypeId === 1 ? '13+ (1)' : `Everyone (${d.ContentRatingTypeId})`}</td></tr>` : ''}
+                  ${d.IconImageAssetId > 0 ? `<tr><td>Icon Asset ID</td><td><span class="lookup-link mono" onclick="quickWebLookup('${d.IconImageAssetId}', 'asset')">${d.IconImageAssetId}</span></td></tr>` : ''}
+                  ${d.ProductId > 0 ? `<tr><td>Product ID</td><td class="mono">${d.ProductId}</td></tr>` : ''}
+                  ${d.ProductType ? `<tr><td>Product Type</td><td>${escapeHtml(d.ProductType)}</td></tr>` : ''}
+                  ${d.CollectibleItemId ? `<tr><td>Collectible ID</td><td class="mono">${escapeHtml(d.CollectibleItemId)}</td></tr>` : ''}
+                  ${extraRows.map(([k, v]) => `<tr><td>${escapeHtml(k)}</td><td>${escapeHtml(v)}</td></tr>`).join('')}
+                </table>
+                ${d.Description ? `<div style="margin-top:10px; padding:10px; background:var(--card); border:1px solid var(--border); border-radius:6px; font-size:12.5px; white-space:pre-wrap;">${escapeHtml(d.Description)}</div>` : ''}
+              </div>
+            </div>
+          </div>
+
+          <div class="lookup-subcard">
+            <h3 style="font-size:15px; font-weight:700;">Meshes, Textures &amp; Linked Assets</h3>
+            <p style="font-size:12px; color:var(--muted);">Click any mesh or texture ID to inspect it, or download its file directly.</p>
+            ${linkedHtml}
+          </div>
+
+          ${isTemplateAssetType(d.AssetTypeId) ? `
+            <div class="lookup-subcard">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                <div>
+                  <h3 style="font-size:15px; font-weight:700;">2D Clothing Template / Texture</h3>
+                  ${a.templateId ? `<span class="mono" style="font-size:12px; color:var(--muted);">Template Asset ID: <span class="lookup-link" onclick="quickWebLookup('${a.templateId}', 'asset')">${a.templateId}</span></span>` : ''}
+                </div>
+                ${a.templateBytes ? `<button type="button" class="btn btn-primary btn-sm" onclick="downloadWebTemplatePng()">Save Template PNG</button>` : ''}
+              </div>
+              ${webLookupState.templateBlobUrl ? `<img class="template-preview-img" src="${webLookupState.templateBlobUrl}" alt="Template">` : '<p style="font-size:12.5px; color:var(--warning);">Template image unavailable via public proxy.</p>'}
+            </div>
+          ` : ''}
+        `;
+      } else if (tab === 'player' && webLookupState.player) {
+        const p = webLookupState.player;
+        const u = p.user;
+        outEl.innerHTML = `
+          <div class="lookup-subcard" style="margin-top:0;">
+            <div class="lookup-grid-2">
+              <div class="lookup-preview-box">${p.bodyUrl ? `<img src="${escapeHtml(p.bodyUrl)}" alt="Avatar">` : (p.headUrl ? `<img src="${escapeHtml(p.headUrl)}" alt="Headshot">` : '')}</div>
+              <div>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+                  <h3 style="font-size:20px; font-weight:700;">${escapeHtml(u.displayName || u.name)}</h3>
+                  ${u.hasVerifiedBadge ? '<span class="badge badge-dev">✓ Verified</span>' : ''}
+                  ${u.isBanned ? '<span class="badge badge-banned">Banned</span>' : ''}
+                </div>
+                <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">@${escapeHtml(u.name)} · User ID: <span class="mono">${u.id}</span></p>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="navigator.clipboard?.writeText('${u.id}')">Copy ID</button>
+                  <a class="btn btn-secondary btn-sm" href="https://www.roblox.com/users/${u.id}/profile" target="_blank">Open Profile</a>
+                  <button type="button" class="btn btn-primary btn-sm" onclick="setUserTab('tester'); document.getElementById('testerPlayerInput').value='${u.id}'; loadTesterPlayer();">Try Outfit in 3D</button>
+                </div>
+                <div class="lookup-chips">
+                  <div class="lookup-stat-chip"><span>Friends</span><strong>${fmtNum(p.friends)}</strong></div>
+                  <div class="lookup-stat-chip"><span>Followers</span><strong>${fmtNum(p.followers)}</strong></div>
+                  <div class="lookup-stat-chip"><span>Following</span><strong>${fmtNum(p.following)}</strong></div>
+                  <div class="lookup-stat-chip"><span>Created</span><strong>${fmtDateShort(u.created)}</strong></div>
+                </div>
+                ${u.description ? `<div style="padding:10px; background:var(--card); border:1px solid var(--border); border-radius:6px; font-size:12.5px; white-space:pre-wrap;">${escapeHtml(u.description)}</div>` : ''}
+              </div>
+            </div>
+          </div>
+
+          ${p.worn.length ? `
+            <div class="lookup-subcard">
+              <h3 style="font-size:15px; font-weight:700;">Currently Wearing (${p.worn.length})</h3>
+              <div class="lookup-cards-grid">
+                ${p.worn.map(item => `
+                  <div class="lookup-mini-card">
+                    ${p.wornThumbs[item.id] ? `<img src="${escapeHtml(p.wornThumbs[item.id])}" alt="${escapeHtml(item.name)}">` : ''}
+                    <div style="font-weight:600; font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</div>
+                    <div style="font-size:11px; color:var(--muted);">${escapeHtml(item.assetType?.name || 'Asset')} · ${item.id}</div>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="quickWebLookup('${item.id}', 'asset')">Inspect Asset</button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          ${p.groups.length ? `
+            <div class="lookup-subcard">
+              <h3 style="font-size:15px; font-weight:700;">Groups (${p.groups.length})</h3>
+              <table class="lookup-meta-table">
+                ${p.groups.slice(0, 20).map(g => `
+                  <tr>
+                    <td><span class="lookup-link" onclick="quickWebLookup('${g.group?.id}', 'group')">${escapeHtml(g.group?.name || 'Group')}</span></td>
+                    <td>${escapeHtml(g.role?.name || '')} (Rank ${g.role?.rank ?? 0}) · Members: ${fmtNum(g.group?.memberCount || 0)}</td>
+                  </tr>
+                `).join('')}
+              </table>
+            </div>
+          ` : ''}
+        `;
+      } else if (tab === 'group' && webLookupState.group) {
+        const { group: g, roles, iconUrl } = webLookupState.group;
+        outEl.innerHTML = `
+          <div class="lookup-subcard" style="margin-top:0;">
+            <div class="lookup-grid-2">
+              <div class="lookup-preview-box">${iconUrl ? `<img src="${escapeHtml(iconUrl)}" alt="Group">` : ''}</div>
+              <div>
+                <h3 style="font-size:20px; font-weight:700; margin-bottom:4px;">${escapeHtml(g.name)}</h3>
+                <p style="font-size:12.5px; color:var(--muted); margin-bottom:10px;">Group ID: <span class="mono">${g.id}</span> · ${g.hasVerifiedBadge ? 'Verified' : 'Standard'} · ${g.publicEntryAllowed ? 'Public Entry' : 'Manual Approval'}</p>
+                <div class="lookup-chips">
+                  <div class="lookup-stat-chip"><span>Members</span><strong>${fmtNum(g.memberCount)}</strong></div>
+                  <div class="lookup-stat-chip"><span>Roles</span><strong>${roles.length}</strong></div>
+                </div>
+                <table class="lookup-meta-table">
+                  ${g.owner ? `<tr><td>Owner</td><td><span class="lookup-link" onclick="quickWebLookup('${g.owner.userId}', 'player')">@${escapeHtml(g.owner.username)} (${g.owner.userId})</span></td></tr>` : ''}
+                  ${g.shout?.body ? `<tr><td>Shout</td><td>${escapeHtml(g.shout.body)}</td></tr>` : ''}
+                  ${g.description ? `<tr><td>Description</td><td style="white-space:pre-wrap;">${escapeHtml(g.description)}</td></tr>` : ''}
+                </table>
+              </div>
+            </div>
+            ${roles.length ? `
+              <h4 style="font-size:14px; font-weight:700; margin-top:14px;">Roles</h4>
+              <table class="lookup-meta-table">
+                ${roles.map(r => `<tr><td>Rank ${r.rank} · ${escapeHtml(r.name)}</td><td>${fmtNum(r.memberCount)} members</td></tr>`).join('')}
+              </table>
+            ` : ''}
+          </div>
+        `;
+      } else if (tab === 'game' && webLookupState.game) {
+        const { game: gm, iconUrl, badges } = webLookupState.game;
+        outEl.innerHTML = `
+          <div class="lookup-subcard" style="margin-top:0;">
+            <div class="lookup-grid-2">
+              <div class="lookup-preview-box">${iconUrl ? `<img src="${escapeHtml(iconUrl)}" alt="Game">` : ''}</div>
+              <div>
+                <h3 style="font-size:20px; font-weight:700; margin-bottom:4px;">${escapeHtml(gm.name)}</h3>
+                <p style="font-size:12.5px; color:var(--muted); margin-bottom:10px;">Place ID: <span class="mono">${gm.rootPlaceId}</span> · Universe ID: <span class="mono">${gm.id}</span></p>
+                <div class="lookup-chips">
+                  <div class="lookup-stat-chip"><span>Playing</span><strong>${fmtNum(gm.playing)}</strong></div>
+                  <div class="lookup-stat-chip"><span>Visits</span><strong>${fmtNum(gm.visits)}</strong></div>
+                  <div class="lookup-stat-chip"><span>Favorites</span><strong>${fmtNum(gm.favoritedCount)}</strong></div>
+                  <div class="lookup-stat-chip"><span>Max Players</span><strong>${fmtNum(gm.maxPlayers)}</strong></div>
+                </div>
+                <table class="lookup-meta-table">
+                  ${gm.creator ? `<tr><td>Creator</td><td><span class="lookup-link" onclick="quickWebLookup('${gm.creator.id}', '${gm.creator.type === 'Group' ? 'group' : 'player'}')">${escapeHtml(gm.creator.name)} (${escapeHtml(gm.creator.type)})</span></td></tr>` : ''}
+                  <tr><td>Genre</td><td>${escapeHtml(gm.genre || 'All')}</td></tr>
+                  <tr><td>Created / Updated</td><td>${fmtDateShort(gm.created)} / ${fmtDateShort(gm.updated)}</td></tr>
+                  ${gm.description ? `<tr><td>Description</td><td style="white-space:pre-wrap;">${escapeHtml(gm.description)}</td></tr>` : ''}
+                </table>
+              </div>
+            </div>
+            ${badges.length ? `<h4 style="font-size:14px; font-weight:700; margin-top:14px;">Badges (${badges.length})</h4><p style="font-size:12.5px; color:var(--muted); margin-top:4px;">${badges.map(b => escapeHtml(b.name)).join(' · ')}</p>` : ''}
+          </div>
+        `;
+      }
+    }
+
+    // ------------------------------------------------------------------------
+    // 3D CLOTHING TESTER (Z-Buffered Textured Rig Canvas Renderer)
+    // ------------------------------------------------------------------------
+    const TESTER_RECTS = {
+      torso: [[231,74,128,128],[427,74,128,128],[361,74,64,128],[165,74,64,128],[231,8,128,64],[231,204,128,64]],
+      rightLimb: [[217,355,64,128],[85,355,64,128],[19,355,64,128],[151,355,64,128],[217,289,64,64],[217,485,64,64]],
+      leftLimb: [[308,355,64,128],[440,355,64,128],[374,355,64,128],[506,355,64,128],[308,289,64,64],[308,485,64,64]]
+    };
+
+    const testerState = {
+      initialized: false,
+      rig: 'R6',
+      headless: false,
+      yaw: 0.35,
+      pitch: -0.18,
+      zoom: 1.0,
+      bgMode: 'solid',
+      bgColor: '#0c0d12',
+      skin: { head: '#d7c59a', torso: '#d7c59a', leftArm: '#d7c59a', rightArm: '#d7c59a', leftLeg: '#d7c59a', rightLeg: '#d7c59a' },
+      shirtImg: null,
+      pantsImg: null,
+      tshirtImg: null,
+      baked: null,
+      fb: null
+    };
+
+    function hexToRgb(hex) {
+      const m = String(hex || '#d7c59a').replace('#', '').match(/^([0-9a-f]{6})$/i);
+      if (!m) return [215, 197, 154];
+      const n = parseInt(m[1], 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+
+    function setTesterStatus(msg, isErr = false) {
+      const el = document.getElementById('testerStatusMsg');
+      if (el) { el.style.color = isErr ? 'var(--danger)' : 'var(--muted)'; el.innerText = msg; }
+    }
+
+    function setTesterRig(rig) {
+      testerState.rig = rig;
+      document.getElementById('testerRigR6')?.classList.toggle('active', rig === 'R6');
+      document.getElementById('testerRigR15')?.classList.toggle('active', rig === 'R15');
+      renderTesterCanvas();
+    }
+
+    function setTesterBg(hex) {
+      testerState.bgMode = 'solid';
+      testerState.bgColor = hex;
+      const el = document.getElementById('testerBgColor');
+      if (el) el.value = hex;
+      renderTesterCanvas();
+    }
+
+    function setTesterAllSkin(hex) {
+      Object.keys(testerState.skin).forEach(k => { testerState.skin[k] = hex; });
+      const el = document.getElementById('testerSkinColor');
+      if (el) el.value = hex;
+      rebuildTesterTextures();
+    }
+
+    function setTesterCamera(yaw, pitch) {
+      testerState.yaw = yaw;
+      testerState.pitch = pitch;
+      renderTesterCanvas();
+    }
+
+    function resetTesterCamera() {
+      testerState.yaw = 0.35;
+      testerState.pitch = -0.18;
+      testerState.zoom = 1.0;
+      renderTesterCanvas();
+    }
+
+    function clearTesterSlot(slot) {
+      testerState[`${slot}Img`] = null;
+      const lbl = document.getElementById(`tester${slot.charAt(0).toUpperCase() + slot.slice(1)}Label`);
+      if (lbl) lbl.innerText = 'None';
+      rebuildTesterTextures();
+    }
+
+    function bakePartFaces(baseHex, layers, rectSet) {
+      const c = document.createElement('canvas');
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      return rectSet.map(([rx, ry, rw, rh], fIdx) => {
+        const w = Math.max(32, Math.round(rw / 2));
+        const h = Math.max(32, Math.round(rh / 2));
+        c.width = w;
+        c.height = h;
+        ctx.fillStyle = baseHex;
+        ctx.fillRect(0, 0, w, h);
+        for (const layer of layers) {
+          if (!layer || !layer.img) continue;
+          if (layer.isTshirt) {
+            if (fIdx !== 0) continue;
+            ctx.drawImage(layer.img, 0, 0, layer.img.width, layer.img.height, 0, 0, w, h);
+          } else {
+            const sx = rx * (layer.img.width / 585);
+            const sy = ry * (layer.img.height / 559);
+            const sw = rw * (layer.img.width / 585);
+            const sh = rh * (layer.img.height / 559);
+            ctx.drawImage(layer.img, sx, sy, sw, sh, 0, 0, w, h);
+          }
+        }
+        return { w, h, data: ctx.getImageData(0, 0, w, h).data };
+      });
+    }
+
+    function rebuildTesterTextures() {
+      const s = testerState.skin;
+      const solidFace = (hex) => {
+        const [r, g, b] = hexToRgb(hex);
+        return Array.from({ length: 6 }, () => ({ w: 1, h: 1, data: new Uint8ClampedArray([r, g, b, 255]) }));
+      };
+      testerState.baked = {
+        head: solidFace(s.head),
+        torso: bakePartFaces(s.torso, [
+          { img: testerState.pantsImg, isTshirt: false },
+          { img: testerState.shirtImg, isTshirt: false },
+          { img: testerState.tshirtImg, isTshirt: true }
+        ], TESTER_RECTS.torso),
+        rightArm: bakePartFaces(s.rightArm, [{ img: testerState.shirtImg, isTshirt: false }], TESTER_RECTS.rightLimb),
+        leftArm: bakePartFaces(s.leftArm, [{ img: testerState.shirtImg, isTshirt: false }], TESTER_RECTS.leftLimb),
+        rightLeg: bakePartFaces(s.rightLeg, [{ img: testerState.pantsImg, isTshirt: false }], TESTER_RECTS.rightLimb),
+        leftLeg: bakePartFaces(s.leftLeg, [{ img: testerState.pantsImg, isTshirt: false }], TESTER_RECTS.leftLimb)
+      };
+      renderTesterCanvas();
+    }
+
+    function getRigBoxes() {
+      const t = testerState.baked;
+      const boxes = [];
+      if (testerState.rig === 'R6') {
+        if (!testerState.headless) boxes.push({ pos: [0, 4.64, 0], size: [1.22, 1.22, 1.22], faces: t.head });
+        boxes.push({ pos: [0, 3.0, 0], size: [2.0, 2.0, 1.0], faces: t.torso });
+        boxes.push({ pos: [-1.52, 3.0, 0], size: [1.0, 2.0, 1.0], faces: t.rightArm });
+        boxes.push({ pos: [1.52, 3.0, 0], size: [1.0, 2.0, 1.0], faces: t.leftArm });
+        boxes.push({ pos: [-0.51, 1.0, 0], size: [0.98, 2.0, 1.0], faces: t.rightLeg });
+        boxes.push({ pos: [0.51, 1.0, 0], size: [0.98, 2.0, 1.0], faces: t.leftLeg });
+      } else {
+        if (!testerState.headless) boxes.push({ pos: [0, 4.65, 0], size: [1.18, 1.18, 1.18], faces: t.head });
+        boxes.push({ pos: [0, 3.24, 0], size: [1.96, 1.48, 0.96], faces: t.torso, vRange: [0.0, 0.75] });
+        boxes.push({ pos: [0, 2.24, 0], size: [1.92, 0.44, 0.94], faces: t.torso, vRange: [0.75, 1.0] });
+        boxes.push({ pos: [-1.52, 3.44, 0], size: [0.94, 1.08, 0.94], faces: t.rightArm, vRange: [0.0, 0.55] });
+        boxes.push({ pos: [-1.52, 2.48, 0], size: [0.90, 0.72, 0.90], faces: t.rightArm, vRange: [0.55, 0.9] });
+        boxes.push({ pos: [-1.52, 1.98, 0], size: [0.86, 0.24, 0.86], faces: t.rightArm, vRange: [0.9, 1.0] });
+        boxes.push({ pos: [1.52, 3.44, 0], size: [0.94, 1.08, 0.94], faces: t.leftArm, vRange: [0.0, 0.55] });
+        boxes.push({ pos: [1.52, 2.48, 0], size: [0.90, 0.72, 0.90], faces: t.leftArm, vRange: [0.55, 0.9] });
+        boxes.push({ pos: [1.52, 1.98, 0], size: [0.86, 0.24, 0.86], faces: t.leftArm, vRange: [0.9, 1.0] });
+        boxes.push({ pos: [-0.52, 1.44, 0], size: [0.94, 1.04, 0.96], faces: t.rightLeg, vRange: [0.0, 0.54] });
+        boxes.push({ pos: [-0.52, 0.54, 0], size: [0.90, 0.68, 0.92], faces: t.rightLeg, vRange: [0.54, 0.88] });
+        boxes.push({ pos: [-0.52, 0.10, 0], size: [0.88, 0.20, 0.94], faces: t.rightLeg, vRange: [0.88, 1.0] });
+        boxes.push({ pos: [0.52, 1.44, 0], size: [0.94, 1.04, 0.96], faces: t.leftLeg, vRange: [0.0, 0.54] });
+        boxes.push({ pos: [0.52, 0.54, 0], size: [0.90, 0.68, 0.92], faces: t.leftLeg, vRange: [0.54, 0.88] });
+        boxes.push({ pos: [0.52, 0.10, 0], size: [0.88, 0.20, 0.94], faces: t.leftLeg, vRange: [0.88, 1.0] });
+      }
+      return boxes;
+    }
+
+    function renderTesterCanvas() {
+      const canvas = document.getElementById('clothingTesterCanvas');
+      if (!canvas) return;
+      if (!testerState.baked) rebuildTesterTextures();
+      const ctx = canvas.getContext('2d');
+      const W = 420, H = 420;
+      if (!testerState.fb) {
+        const img = ctx.createImageData(W, H);
+        testerState.fb = { img, u32: new Uint32Array(img.data.buffer), zb: new Float32Array(W * H) };
+      }
+      const { img, u32, zb } = testerState.fb;
+      zb.fill(1e9);
+
+      if (testerState.bgMode === 'checker') {
+        for (let y = 0; y < H; y++) {
+          const cy = (y >> 4) & 1;
+          for (let x = 0; x < W; x++) {
+            const c = (((x >> 4) & 1) ^ cy) ? 0xff282c38 : 0xff1c1f28;
+            u32[y * W + x] = c;
+          }
+        }
+      } else {
+        const [br, bg, bb] = hexToRgb(testerState.bgColor);
+        u32.fill(0xff000000 | (bb << 16) | (bg << 8) | br);
+      }
+
+      const cy = Math.cos(testerState.yaw), sy = Math.sin(testerState.yaw);
+      const cp = Math.cos(testerState.pitch), sp = Math.sin(testerState.pitch);
+      const dist = 10.2 / Math.max(0.4, testerState.zoom);
+      const scale = W * 0.88;
+      const lx = 0.42, ly = 0.62, lz = 0.66;
+
+      const proj = (x, y, z) => {
+        const y0 = y - 2.6;
+        const x1 = x * cy - z * sy;
+        const z1 = x * sy + z * cy;
+        const y2 = y0 * cp - z1 * sp;
+        const z2 = y0 * sp + z1 * cp;
+        const dz = dist - z2;
+        if (dz <= 0.2) return null;
+        return { sx: W * 0.5 + (x1 / dz) * scale, sy: H * 0.52 - (y2 / dz) * scale, z: dz };
+      };
+
+      const drawTri = (p0, p1, p2, uv0, uv1, uv2, tex, shade) => {
+        const area = (p1.sx - p0.sx) * (p2.sy - p0.sy) - (p2.sx - p0.sx) * (p1.sy - p0.sy);
+        if (area >= 0) return;
+        const minX = Math.max(0, Math.floor(Math.min(p0.sx, p1.sx, p2.sx)));
+        const maxX = Math.min(W - 1, Math.ceil(Math.max(p0.sx, p1.sx, p2.sx)));
+        const minY = Math.max(0, Math.floor(Math.min(p0.sy, p1.sy, p2.sy)));
+        const maxY = Math.min(H - 1, Math.ceil(Math.max(p0.sy, p1.sy, p2.sy)));
+        if (minX > maxX || minY > maxY) return;
+        const invArea = 1 / area;
+        const tw = tex.w, th = tex.h, td = tex.data;
+
+        for (let py = minY; py <= maxY; py++) {
+          const yCenter = py + 0.5;
+          for (let px = minX; px <= maxX; px++) {
+            const xCenter = px + 0.5;
+            const w0 = ((p2.sx - p1.sx) * (yCenter - p1.sy) - (p2.sy - p1.sy) * (xCenter - p1.sx)) * invArea;
+            const w1 = ((p0.sx - p2.sx) * (yCenter - p2.sy) - (p0.sy - p2.sy) * (xCenter - p2.sx)) * invArea;
+            const w2 = 1 - w0 - w1;
+            if (w0 < -0.002 || w1 < -0.002 || w2 < -0.002) continue;
+            const zVal = w0 * p0.z + w1 * p1.z + w2 * p2.z;
+            const idx = py * W + px;
+            if (zVal >= zb[idx]) continue;
+            zb[idx] = zVal;
+            const u = Math.max(0, Math.min(0.9999, w0 * uv0[0] + w1 * uv1[0] + w2 * uv2[0]));
+            const v = Math.max(0, Math.min(0.9999, w0 * uv0[1] + w1 * uv1[1] + w2 * uv2[1]));
+            const ti = (((v * th) | 0) * tw + ((u * tw) | 0)) * 4;
+            const r = Math.min(255, (td[ti] * shade) | 0);
+            const g = Math.min(255, (td[ti + 1] * shade) | 0);
+            const b = Math.min(255, (td[ti + 2] * shade) | 0);
+            u32[idx] = 0xff000000 | (b << 16) | (g << 8) | r;
+          }
+        }
+      };
+
+      const faceDefs = [
+        { idx: 0, n: [0, 0, 1], c: (hx, hy, hz) => [[-hx, hy, hz], [-hx, -hy, hz], [hx, -hy, hz], [hx, hy, hz]] },
+        { idx: 1, n: [0, 0, -1], c: (hx, hy, hz) => [[hx, hy, -hz], [hx, -hy, -hz], [-hx, -hy, -hz], [-hx, hy, -hz]] },
+        { idx: 2, n: [1, 0, 0], c: (hx, hy, hz) => [[hx, hy, hz], [hx, -hy, hz], [hx, -hy, -hz], [hx, hy, -hz]] },
+        { idx: 3, n: [-1, 0, 0], c: (hx, hy, hz) => [[-hx, hy, -hz], [-hx, -hy, -hz], [-hx, -hy, hz], [-hx, hy, hz]] },
+        { idx: 4, n: [0, 1, 0], c: (hx, hy, hz) => [[-hx, hy, -hz], [-hx, hy, hz], [hx, hy, hz], [hx, hy, -hz]] },
+        { idx: 5, n: [0, -1, 0], c: (hx, hy, hz) => [[-hx, -hy, hz], [-hx, -hy, -hz], [hx, -hy, -hz], [hx, -hy, hz]] }
+      ];
+
+      for (const box of getRigBoxes()) {
+        const hx = box.size[0] * 0.5, hy = box.size[1] * 0.5, hz = box.size[2] * 0.5;
+        const [bx, by, bz] = box.pos;
+        const [v0, v1] = box.vRange || [0, 1];
+        for (const fd of faceDefs) {
+          const pts = fd.c(hx, hy, hz).map(([ox, oy, oz]) => proj(bx + ox, by + oy, bz + oz));
+          if (pts.some(p => !p)) continue;
+          const [nx, ny, nz] = fd.n;
+          const rx = nx * cy - nz * sy, rz0 = nx * sy + nz * cy;
+          const ry = ny * cp - rz0 * sp, rz = ny * sp + rz0 * cp;
+          const shade = 0.62 + 0.38 * Math.max(0, rx * lx + ry * ly + rz * lz);
+          const uvs = fd.idx < 4 ? [[0, v0], [0, v1], [1, v1], [1, v0]] : [[0, 0], [0, 1], [1, 1], [1, 0]];
+          const tex = box.faces[fd.idx];
+          drawTri(pts[0], pts[1], pts[2], uvs[0], uvs[1], uvs[2], tex, shade);
+          drawTri(pts[0], pts[2], pts[3], uvs[0], uvs[2], uvs[3], tex, shade);
+        }
+      }
+
+      if (!testerState.tmpCanvas) {
+        testerState.tmpCanvas = document.createElement('canvas');
+        testerState.tmpCanvas.width = W;
+        testerState.tmpCanvas.height = H;
+      }
+      testerState.tmpCanvas.getContext('2d').putImageData(img, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(testerState.tmpCanvas, 0, 0, canvas.width, canvas.height);
+
+      const readout = document.getElementById('testerCameraReadout');
+      if (readout) readout.innerText = `Rig: ${testerState.rig} · Zoom: ${Math.round(testerState.zoom * 100)}%`;
+    }
+
+    function initTesterOnce() {
+      if (testerState.initialized) return;
+      testerState.initialized = true;
+      const canvas = document.getElementById('clothingTesterCanvas');
+      if (canvas) {
+        let dragging = false, lx = 0, ly = 0;
+        canvas.addEventListener('pointerdown', e => { dragging = true; lx = e.clientX; ly = e.clientY; canvas.setPointerCapture(e.pointerId); });
+        canvas.addEventListener('pointermove', e => {
+          if (!dragging) return;
+          testerState.yaw += (e.clientX - lx) * 0.012;
+          testerState.pitch = Math.max(-1.3, Math.min(1.3, testerState.pitch + (e.clientY - ly) * 0.012));
+          lx = e.clientX; ly = e.clientY;
+          renderTesterCanvas();
+        });
+        canvas.addEventListener('pointerup', () => { dragging = false; });
+        canvas.addEventListener('pointercancel', () => { dragging = false; });
+        canvas.addEventListener('wheel', e => {
+          e.preventDefault();
+          testerState.zoom = Math.max(0.45, Math.min(2.6, testerState.zoom * (e.deltaY < 0 ? 1.08 : 0.92)));
+          renderTesterCanvas();
+        }, { passive: false });
+      }
+      rebuildTesterTextures();
+    }
+
+    function bytesToImage(bytes) {
+      return new Promise((resolve, reject) => {
+        const blob = new Blob([bytes], { type: 'image/png' });
+        const url = URL.createObjectURL(blob);
+        const im = new Image();
+        im.onload = () => { URL.revokeObjectURL(url); resolve(im); };
+        im.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not decode image')); };
+        im.src = url;
+      });
+    }
+
+    async function fetchRobloxTemplateImage(assetId) {
+      const r1 = await fetch(`${ROPROXY_ASSET}${assetId}`);
+      if (!r1.ok) throw new Error(`HTTP ${r1.status}`);
+      const b1 = new Uint8Array(await r1.arrayBuffer());
+      if (b1[0] === 0x89 && b1[1] === 0x50) return await bytesToImage(b1);
+      const links = extractLinkedAssetsFromBytes(b1, assetId);
+      if (!links.length) throw new Error('No template texture ID found inside asset.');
+      const r2 = await fetch(`${ROPROXY_ASSET}${links[0].id}`);
+      if (!r2.ok) throw new Error(`Template HTTP ${r2.status}`);
+      const b2 = new Uint8Array(await r2.arrayBuffer());
+      return await bytesToImage(b2);
+    }
+
+    async function loadTesterAssetSlot(slot) {
+      const inpId = slot === 'shirt' ? 'testerShirtInput' : slot === 'pants' ? 'testerPantsInput' : 'testerTshirtInput';
+      const lblId = slot === 'shirt' ? 'testerShirtLabel' : slot === 'pants' ? 'testerPantsLabel' : 'testerTshirtLabel';
+      const raw = document.getElementById(inpId)?.value || '';
+      const m = raw.match(/\d+/);
+      if (!m) return setTesterStatus('Enter a valid Roblox Asset ID or catalog URL.', true);
+      const aid = parseInt(m[0], 10);
+      setTesterStatus(`Loading ${slot} (${aid})...`);
+      try {
+        const [img, details] = await Promise.all([
+          fetchRobloxTemplateImage(aid),
+          fetchJsonSafe(`https://economy.roproxy.com/v2/assets/${aid}/details`).catch(() => null)
+        ]);
+        testerState[`${slot}Img`] = img;
+        const lbl = document.getElementById(lblId);
+        if (lbl) lbl.innerText = details?.Name ? `${details.Name} (#${aid})` : `#${aid}`;
+        rebuildTesterTextures();
+        setTesterStatus(`Applied ${slot} #${aid}.`);
+      } catch (err) {
+        setTesterStatus(`Failed to load ${slot} #${aid}: ${err.message}`, true);
+      }
+    }
+
+    function handleTesterFileUpload(slot, inputEl) {
+      const file = inputEl?.files?.[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const im = new Image();
+      im.onload = () => {
+        URL.revokeObjectURL(url);
+        testerState[`${slot}Img`] = im;
+        const lblId = slot === 'shirt' ? 'testerShirtLabel' : slot === 'pants' ? 'testerPantsLabel' : 'testerTshirtLabel';
+        const lbl = document.getElementById(lblId);
+        if (lbl) lbl.innerText = file.name;
+        rebuildTesterTextures();
+        setTesterStatus(`Loaded local PNG for ${slot}: ${file.name}`);
+      };
+      im.onerror = () => { URL.revokeObjectURL(url); setTesterStatus('Could not read uploaded image.', true); };
+      im.src = url;
+    }
+
+    async function loadTesterPlayer() {
+      const raw = (document.getElementById('testerPlayerInput')?.value || '').trim();
+      if (!raw) return setTesterStatus('Enter a Roblox username or user ID.', true);
+      setTesterStatus(`Loading avatar for ${raw}...`);
+      try {
+        const uid = /^\d+$/.test(raw) ? parseInt(raw, 10) : await resolveRobloxUsername(raw);
+        const av = await fetchJsonSafe(`https://avatar.roproxy.com/v1/users/${uid}/avatar`);
+        if (av.playerAvatarType === 'R6' || av.playerAvatarType === 'R15') {
+          setTesterRig(av.playerAvatarType);
+        }
+        const bc = av.bodyColor3s;
+        if (bc) {
+          if (bc.headColor3) testerState.skin.head = `#${bc.headColor3}`;
+          if (bc.torsoColor3) testerState.skin.torso = `#${bc.torsoColor3}`;
+          if (bc.leftArmColor3) testerState.skin.leftArm = `#${bc.leftArmColor3}`;
+          if (bc.rightArmColor3) testerState.skin.rightArm = `#${bc.rightArmColor3}`;
+          if (bc.leftLegColor3) testerState.skin.leftLeg = `#${bc.leftLegColor3}`;
+          if (bc.rightLegColor3) testerState.skin.rightLeg = `#${bc.rightLegColor3}`;
+        }
+        const assets = Array.isArray(av.assets) ? av.assets : [];
+        const findSlot = (typeName) => assets.find(a => a.assetType?.name === typeName);
+        const shirt = findSlot('Shirt');
+        const pants = findSlot('Pants');
+        const tshirt = findSlot('T-Shirt');
+        testerState.shirtImg = shirt ? await fetchRobloxTemplateImage(shirt.id).catch(() => null) : null;
+        testerState.pantsImg = pants ? await fetchRobloxTemplateImage(pants.id).catch(() => null) : null;
+        testerState.tshirtImg = tshirt ? await fetchRobloxTemplateImage(tshirt.id).catch(() => null) : null;
+        document.getElementById('testerShirtLabel').innerText = shirt ? `${shirt.name} (#${shirt.id})` : 'None';
+        document.getElementById('testerPantsLabel').innerText = pants ? `${pants.name} (#${pants.id})` : 'None';
+        document.getElementById('testerTshirtLabel').innerText = tshirt ? `${tshirt.name} (#${tshirt.id})` : 'None';
+        rebuildTesterTextures();
+        setTesterStatus(`Loaded outfit for user #${uid}.`);
+      } catch (err) {
+        setTesterStatus(`Player load failed: ${err.message}`, true);
+      }
+    }
+
+    function exportTesterPng() {
+      const canvas = document.getElementById('clothingTesterCanvas');
+      if (!canvas) return;
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = `spegtility_clothing_${testerState.rig.toLowerCase()}.png`;
+      a.click();
+    }
+
     // Initialize startup auth state
     (function init() {
       clearLegacyAdminStorage();
@@ -6150,6 +7884,9 @@
 
       updateAuthState();
       checkPasswordRecovery();
+      if (currentUser && !recoveryAccessToken) {
+        showSection('account');
+      }
       initShowcaseScroll();
     })();
   </script>
